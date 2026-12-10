@@ -1,0 +1,17 @@
+**
+!backend
+!backend/src
+!backend/src/**
+!backend/pom.xml
+!database
+!database/*.sql
+!frontend
+!frontend/app
+!frontend/app/**
+!frontend/public
+!frontend/public/**
+!frontend/next.config.mjs
+!frontend/tsconfig.json
+!frontend/next-env.d.ts
+!frontend/package*.json
+**/.taste-skill

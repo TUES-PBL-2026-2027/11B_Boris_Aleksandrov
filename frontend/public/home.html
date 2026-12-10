@@ -1,0 +1,597 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-ground="sand" data-buttons="tonal" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CallNine: AI phone receptionist for dental clinics</title>
+<meta name="description" content="CallNine answers your clinic's phone, offers patients free times and books, moves or cancels appointments while your team works.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="CallNine: AI phone receptionist for dental clinics">
+<meta property="og:description" content="Every call to your clinic gets answered, and every booking lands in your calendar.">
+<meta property="og:image" content="share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/mark.svg" type="image/svg+xml">
+<meta name="theme-color" content="#fbfaf9">
+<!-- <link rel="canonical" href="https://callnine.eu/"> -->
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="stylesheet" href="assets/system.css">
+<link rel="stylesheet" href="assets/ui/cards.css">
+<link rel="stylesheet" href="assets/motion/motion.css">
+<link rel="stylesheet" href="assets/backgrounds/backgrounds.css">
+<link rel="stylesheet" href="assets/layout/layout.css">
+<link rel="stylesheet" href="assets/icons/icon.css">
+<style>
+@font-face { font-family: "Commissioner"; src: url(/fonts/commissioner-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Commissioner"; src: url(/fonts/commissioner-cyrillic.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: "Source Serif 4"; src: url(/fonts/source-serif-latin.woff2) format("woff2"); font-weight: 200 900; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: "Source Serif 4"; src: url(/fonts/source-serif-cyrillic.woff2) format("woff2"); font-weight: 200 900; font-display: swap; unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+:root {
+  --p-bg: #fbfaf9; --p-surface: #f3f1ef; --p-ink: #1d1d1f; --p-muted: #67676c;
+  --p-accent: #d81b56; --p-accent-ink: #fbfaf9; --p-action: #d81b56; --p-action-ink: #fbfaf9;
+  --p-inv-bg: #1d1d1f; --p-inv-surface: #2a2a2c; --p-inv-ink: #fbfaf9; --p-inv-muted: #9e9e9e;
+  --p-inv-accent: #d81b56; --p-inv-accent-ink: #fbfaf9; --p-inv-action: #d81b56; --p-inv-action-ink: #fbfaf9;
+  --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --font-text: "Commissioner", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, monospace;
+  --display-weight: 400; --display-tracking: -0.03em; --display-tracking-xl: -0.04em; --ly-scale: 0.96;
+}
+</style>
+<link rel="stylesheet" href="assets/ui/base.css">
+<link rel="stylesheet" href="assets/ui/voice/fragment.css">
+<link rel="stylesheet" href="assets/ui/window/fragment.css">
+<link rel="stylesheet" href="assets/ui/calendar/fragment.css">
+<link rel="stylesheet" href="assets/ui/notify/fragment.css">
+<link rel="stylesheet" href="assets/moments/liquid-type/moment.css">
+<link rel="stylesheet" href="assets/moments/counter-rolls/moment.css">
+<script>document.documentElement.classList.add('m-enter');setTimeout(()=>document.documentElement.classList.add('m-enter-done'),700)</script>
+<script src="assets/backgrounds/backgrounds.js"></script>
+<script>document.documentElement.classList.add('mo-js');setTimeout(()=>document.documentElement.classList.add('mo-safe'),2500)</script>
+<link rel="modulepreload" href="assets/moments/moments.js">
+<link rel="modulepreload" href="assets/moments/lib.js">
+<link rel="modulepreload" href="assets/moments/liquid-type/moment.js">
+<link rel="modulepreload" href="assets/moments/counter-rolls/moment.js">
+<style>
+  .nav__logo img { width: 22px; height: 30px; }
+  /* hero: the live call on a lit panel */
+  .hero-call { display: grid; place-items: center; padding: var(--s-6); background: var(--surface); }
+  .hero-call .ui-voice { width: min(380px, 100%); }
+  /* app-frame recipe (sections-library.md) */
+  .app.ui { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); margin-top: var(--s-7); background: var(--u-bg); border: 1px solid var(--u-border); border-radius: var(--u-r); box-shadow: var(--u-shadow); }
+  .app > .app__pane { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+  .app > .app__pane + .app__pane { border-left: 1px solid var(--u-line); }
+  .app > .app__pane > .ui-panel { width: 100%; border: 0; border-radius: 0; box-shadow: none; }
+  .app > .app__pane::after { content: ""; position: absolute; inset: auto 0 0 0; height: 64px; background: linear-gradient(transparent, var(--u-bg)); pointer-events: none; }
+  .app .ui-brand { width: 14px; height: 19px; }
+  .app > .app__pane > .ui-calendar { max-width: none; }
+  #answered .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); align-content: center; }
+  .hero-call .ui-voice { width: min(460px, 100%); }
+  @media (min-width: 1024px) { .hero-call .ui-voice { scale: 1.2; } }
+  @media (min-width: 1024px) and (max-width: 1279px) { .app.ui { grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); } }
+  @media (max-width: 1023px) {
+    .app.ui { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+    .app > .app__pane--list { max-height: 252px; }
+    .app > .app__pane--list::after { display: none; }
+    .app .ui-win__side { display: none; }
+    .app .ui-win__body { grid-template-columns: minmax(0, 1fr); }
+    .app > .app__pane + .app__pane { border-left: 0; border-top: 1px solid var(--u-line); }
+  }
+  @media (max-width: 639px) {
+    .app.ui { grid-template-rows: minmax(0, 1fr); }
+    .app > .app__pane--list { display: none; }
+    .app > .app__pane + .app__pane { border-top: 0; }
+  }
+  /* steps: small drawn panels inside the cards */
+  #steps .panel { --p-h: 336px; }
+  .step-stage { display: grid; place-items: center; height: 100%; padding: var(--s-5); }
+  .slots { display: grid; gap: 10px; width: min(300px, 100%); }
+  .slot-pick { display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line); font-size: var(--t-small); }
+  .slot-pick b { font-weight: 500; font-size: var(--t-body); }
+  .slot-pick.is-on { border-color: var(--p-accent); box-shadow: 0 0 0 1px var(--p-accent) inset; }
+  .code-card { width: min(300px, 100%); padding: 20px; border-radius: 16px; background: var(--bg); border: 1px solid var(--line); display: grid; gap: 8px; }
+  .code-card__code { font: 500 26px/1 var(--font-mono); letter-spacing: .08em; }
+  @media (max-width: 639px) { #steps .panel { --p-h: 220px; } .hero-call { padding: var(--s-4); } .hero-call .ly-float { display: none; } }
+  .demo-form { max-width: 560px; }
+
+  /* footer: links over a giant wordmark that breaks into dots toward the page's end */
+  .site-foot { padding-top: clamp(64px, 9vw, 128px); overflow: hidden; }
+  .site-foot__top { display: grid; grid-template-columns: 1.6fr repeat(3, 1fr); gap: var(--s-6) var(--gutter); }
+  .site-foot__brand { display: grid; gap: var(--s-3); align-content: start; }
+  .site-foot__logo { display: inline-flex; align-items: center; gap: 10px; font: 600 26px/1 var(--font-text); letter-spacing: -0.02em; color: var(--ink); text-decoration: none; }
+  .site-foot__brand p { color: var(--muted); margin: 0; }
+  .site-foot__legal { margin-top: var(--s-4) !important; font-size: var(--t-small); }
+  .site-foot__col { display: grid; gap: 12px; align-content: start; }
+  .site-foot__col h3 { font: 500 var(--t-body)/1.3 var(--font-text); letter-spacing: 0; margin: 0 0 4px; color: var(--ink); }
+  .site-foot__col a { color: var(--muted); text-decoration: none; transition: color .2s var(--ease, ease); }
+  @media (hover: hover) and (pointer: fine) { .site-foot__col a:hover { color: var(--ink); } }
+  .site-foot__word { margin-top: clamp(48px, 7vw, 112px); -webkit-mask-image: linear-gradient(#000 55%, rgba(0,0,0,.25) 100%); mask-image: linear-gradient(#000 55%, rgba(0,0,0,.25) 100%); }
+  .site-foot__word svg { display: block; width: 100%; height: auto; margin-bottom: -2%; }
+  .site-foot__word text { font: 700 238px/1 var(--font-text); letter-spacing: -0.04em; fill: color-mix(in srgb, var(--ink) 11%, var(--bg)); }
+  .site-foot__word svg {
+    -webkit-mask-image: linear-gradient(#000 0 48%, transparent 64%), radial-gradient(circle, #000 1.6px, transparent 1.8px);
+    mask-image: linear-gradient(#000 0 48%, transparent 64%), radial-gradient(circle, #000 1.6px, transparent 1.8px);
+    -webkit-mask-size: 100% 100%, 5px 5px; mask-size: 100% 100%, 5px 5px;
+  }
+  @media (max-width: 767px) { .site-foot__top { grid-template-columns: 1fr 1fr; } .site-foot__brand { grid-column: 1 / -1; } }
+
+  /* ring: the wordmark becomes a field of boxes; a click sends a call ring through it */
+  .ring-count { margin: clamp(40px, 6vw, 96px) 0 0; text-align: right; font-size: var(--t-small); color: var(--muted); font-variant-numeric: tabular-nums; }
+  .ring-count b { color: var(--ink); font-weight: 500; }
+  .site-foot__word { position: relative; margin-top: var(--s-4); }
+  .ring-word { display: none; position: absolute; inset: 0; width: 100%; padding: 0; border: 0; background: none; cursor: pointer; border-radius: 8px; }
+  .ring-word canvas { display: block; width: 100%; height: 100%; }
+  .ring-word:focus-visible { outline: 2px solid var(--p-accent); outline-offset: 4px; }
+  .site-foot__word.is-live svg { visibility: hidden; }
+  .site-foot__word.is-live .ring-word { display: block; }
+  .site-foot__word.is-live { -webkit-mask-image: none; mask-image: none; }
+
+  /* 3D and scroll motion. Without JS or with reduced motion everything rests flat and visible. */
+  :root { --ease3: cubic-bezier(.22, 1, .36, 1); }
+  .scroll-line { position: fixed; z-index: 60; top: 0; left: 0; right: 0; height: 2px; background: var(--p-accent); transform: scaleX(0); transform-origin: 0 50%; pointer-events: none; }
+  .hero-call { perspective: 1100px; cursor: crosshair; }
+  .hero-call canvas.field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .depth { position: absolute; inset: 0; transform-style: preserve-3d; pointer-events: none;
+    transform: rotateX(calc(var(--ry, 0) * 1deg)) rotateY(calc(var(--rx, 0) * 1deg)); }
+  .hero-call .ui-voice { position: relative; z-index: 1;
+    transform: rotateX(calc(var(--ry, 0) * 1deg)) rotateY(calc(var(--rx, 0) * 1deg)) translate3d(0, calc(var(--hp, 0) * -50px), 40px); }
+  .hero-call .ly-float { z-index: 2; transform: translate3d(calc(var(--rx, 0) * 1.4px), calc(var(--hp, 0) * -120px + var(--ry, 0) * -1.4px), 0); }
+  .chip3d { position: absolute; left: var(--x); top: var(--y); padding: 10px 14px; border-radius: 14px; background: var(--bg); border: 1px solid var(--line);
+    box-shadow: 0 18px 40px -18px rgb(0 0 0 / .22); font-size: var(--t-small); white-space: nowrap;
+    transform: translate3d(0, calc(var(--hp, 0) * var(--s) * 1px), calc(var(--z) * 1px)) rotate(var(--r, 0deg)); }
+  .chip3d b { font-weight: 600; margin-right: 6px; font-variant-numeric: tabular-nums; }
+  .chip3d.is-on { border-color: var(--p-accent); color: var(--p-accent); }
+  #product .wrap { perspective: 1800px; }
+  .app.ui { transform-origin: 50% 0; will-change: transform;
+    transform: rotateX(calc((1 - var(--ap, 1)) * 26deg)) scale(calc(.9 + var(--ap, 1) * .1)) translateY(calc((1 - var(--ap, 1)) * 40px)); }
+  html.fx3d [data-reveal] { opacity: 0; transform: translateY(32px); transition: opacity .8s var(--ease3), transform 1s var(--ease3); transition-delay: calc(var(--i, 0) * 110ms); }
+  html.fx3d [data-reveal="flip"] { transform: perspective(1000px) rotateX(24deg) translateY(56px); transform-origin: 50% 100%; }
+  html.fx3d [data-reveal].is-in { opacity: 1; transform: none; }
+  @media (max-width: 639px) { .chip3d { display: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    .depth, .hero-call .ui-voice, .hero-call .ly-float, .chip3d, .app.ui { transform: none; }
+  }
+</style>
+</head>
+<body>
+<div class="scroll-line" aria-hidden="true"></div>
+<!-- deal: hero split, nav nav-mega, close close-type, footer footer-statement, rhythm space, buttons tonal,
+     mark: the client's own logo (/mark.svg) in place of the dealt arc, moments liquid-type + counter-rolls.
+     Palette and type: the client's brand (start.mjs brand: #d81b56 on #fbfaf9; Source Serif 4 + Commissioner, as in the app). -->
+<header class="nav">
+  <div class="wrap nav__bar">
+    <a class="skip-link" href="#top">Skip to content</a>
+    <a class="nav__logo" href="#top"><img src="/mark.svg" alt="" width="22" height="30">CallNine</a>
+    <nav class="nav__links" aria-label="Main">
+      <div class="nav__item">
+        <a class="nav__link" href="#product">Product <svg class="chev" viewBox="0 0 12 12" aria-hidden="true"><path d="M3 4.5l3 3 3-3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></a>
+        <div class="nav__menu">
+          <div class="wrap grid">
+            <div class="menu-col span-3">
+              <p class="t-label">For patients</p>
+              <a href="#steps">Phone booking<span>Book, move or cancel by voice</span></a>
+              <a href="#steps">Booking code<span>Ten digits to change a visit</span></a>
+              <a href="#faq">Clinic answers<span>Hours, prices and directions</span></a>
+            </div>
+            <div class="menu-col span-3">
+              <p class="t-label">For your team</p>
+              <a href="#product">Calendar<span>Every doctor's week in one view</span></a>
+              <a href="#steps">Callbacks<span>Tasks for calls that need a person</span></a>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nav__item"><a class="nav__link" href="#steps">How it works</a></div>
+      <div class="nav__item"><a class="nav__link" href="#faq">Questions</a></div>
+    </nav>
+    <div class="nav__actions">
+      <a class="nav__link" href="/staff">Sign in</a>
+      <a class="btn btn--primary" href="#contact">Book a demo</a>
+    </div>
+    <button class="nav__toggle" type="button" aria-expanded="false" aria-label="Menu">
+      <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M2 5h14M2 13h14" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+    </button>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero hero--split" data-enter aria-labelledby="hero-h">
+    <div class="wrap"><div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
+        <p class="hero__kicker"><span class="dot" aria-hidden="true"></span>Answers day and night</p>
+        <h1 id="hero-h">AI phone receptionist for dental clinics</h1>
+        <p class="hero__lead">A patient with toothache calls at 21:40. CallNine picks up, offers up to three free times and books the one they choose. Your team sees it in the calendar at 8:00.</p>
+        <div class="btn-row"><a class="btn btn--primary" href="#contact">Book a demo<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></a><a class="btn btn--secondary" href="#steps">See a call</a></div>
+      </div>
+      <div class="hero__media hero-call span-6 start-7" data-ui-loop>
+        <div class="ui ui-panel ui-voice" data-ui="voice" role="img" aria-label="CallNine on a call with a patient, booking a check-up with Dr Ivanova">
+          <div class="ui-voice__top">
+            <span class="ui-chip ui-chip--ink">On a call</span>
+            <span class="ui-spacer"></span>
+            <span class="ui-voice__time" data-voice-time>01:12</span>
+          </div>
+          <div class="ui-voice__orb" data-voice-orb></div>
+          <div class="ui-voice__who"><span class="ui-voice__name">CallNine</span><span class="ui-voice__with">with Maria Georgieva</span></div>
+          <div class="ui-voice__cap" data-voice-cap>Dr Ivanova is free tomorrow at 9:15, 11:00 or 14:30.</div>
+          <div class="ui-voice__bar">
+            <span class="ui-voice__btn" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><rect x="6" y="2" width="4" height="8" rx="2"/><path d="M3.5 8a4.5 4.5 0 0 0 9 0M8 12.5V14"/></svg></span>
+            <span class="ui-voice__wave" aria-hidden="true"><i style="--h:4"></i><i style="--h:7"></i><i style="--h:12"></i><i style="--h:9"></i><i style="--h:16"></i><i style="--h:11"></i><i style="--h:20"></i><i style="--h:14"></i><i style="--h:8"></i><i style="--h:17"></i><i style="--h:12"></i><i style="--h:6"></i><i style="--h:10"></i><i style="--h:18"></i><i style="--h:13"></i><i style="--h:7"></i><i style="--h:15"></i><i style="--h:9"></i><i style="--h:5"></i><i style="--h:11"></i><i style="--h:7"></i><i style="--h:4"></i></span>
+            <span class="ui-voice__btn ui-voice__end" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M2.2 9.6c3.4-2.6 8.2-2.6 11.6 0l-1.1 1.9-2.5-.9V8.9a7.5 7.5 0 0 0-4.4 0v1.7l-2.5.9z"/></svg></span>
+          </div>
+        </div>
+        <canvas class="field" aria-hidden="true"></canvas>
+        <div class="depth" aria-hidden="true">
+          <span class="chip3d" style="--x: 6%; --y: 12%; --z: 130; --s: -70; --r: -4deg"><b>9:15</b>Dr Ivanova</span>
+          <span class="chip3d is-on" style="--x: 64%; --y: 9%; --z: 70; --s: -140; --r: 3deg"><b>11:00</b>Chosen</span>
+          <span class="chip3d" style="--x: 68%; --y: 70%; --z: 170; --s: -30; --r: -2deg"><b>14:30</b>Free</span>
+        </div>
+        <div class="ly-float">
+          <div class="ly-float__row"><span class="ly-live">Booked</span><span>Tomorrow, 11:00</span></div>
+          <div class="ly-float__title">Check-up with Dr Ivanova</div>
+        </div>
+      </div>
+    </div></div>
+  </section>
+
+  <section class="section" id="product" aria-labelledby="product-h">
+    <div class="wrap">
+      <div class="grid">
+        <h2 id="product-h" class="span-5">Every booking from the phone, in one calendar</h2>
+        <p class="span-6 start-7">Calls arrive on the left as bookings with their status. Approve the ones that wait for you, and the week on the right fills in for each doctor. <a class="link" href="/staff">Sign in to the staff app</a></p>
+      </div>
+      <div class="ui app fill" role="img" aria-label="The CallNine staff app: a list of phone bookings beside the clinic calendar for the week" data-ui-pause-host>
+        <div class="app__pane app__pane--list">
+          <div class="ui ui-panel ui-win" data-ui="window" data-open="Waiting" data-work="Checking" data-done="Confirmed">
+            <div class="ui-win__bar">
+              <span class="ui-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="ui-win__crumb"><img class="ui-brand" src="/mark.svg" alt="">Bookings <i>/</i> <b>This week</b></span>
+              <span class="ui-spacer"></span>
+              <span class="ui-win__search" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.5"/><path d="m10.5 10.5 3 3"/></svg><span class="ui-win__ph">Search</span><span class="ui-kbd">/</span></span>
+            </div>
+            <div class="ui-win__body">
+              <nav class="ui-win__side" aria-hidden="true">
+                <span class="ui-win__nav is-on"><svg class="ui-icon" viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="10" rx="1.5"/><path d="M2.5 6.5h11M5.5 2v3M10.5 2v3"/></svg>Bookings<em>14</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><circle cx="8" cy="8" r="5.5"/><path d="M8 5v3l2 1.5"/></svg>Waiting<em>3</em></span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M4 2.5h2l1 3-1.5 1a7 7 0 0 0 4 4l1-1.5 3 1v2a1.5 1.5 0 0 1-1.5 1.5A10 10 0 0 1 2.5 4 1.5 1.5 0 0 1 4 2.5z"/></svg>Calls</span>
+                <span class="ui-win__nav"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg>Tasks<em>2</em></span>
+                <span class="ui-win__label">Doctors</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Dr Ivanova</span>
+                <span class="ui-win__nav"><span class="ui-win__hash">#</span>Dr Petrov</span>
+              </nav>
+              <div class="ui-win__main">
+                <div class="ui-win__cols" aria-hidden="true"><span>Patient</span><span>Visit</span><span>Status</span><span>When</span></div>
+                <ul class="ui-win__rows">
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">MG</span><span class="ui-win__who">Maria Georgieva</span><span class="ui-win__sub">Check-up · Dr Ivanova</span><span class="ui-win__st" data-st>Waiting</span><span class="ui-win__age">Thu 11:00</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">IP</span><span class="ui-win__who">Ivan Popov</span><span class="ui-win__sub">Cleaning · Dr Petrov</span><span class="ui-win__st" data-st>Waiting</span><span class="ui-win__age">Thu 13:30</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">EN</span><span class="ui-win__who">Elena Nikolova</span><span class="ui-win__sub">Check-up · Dr Petrov</span><span class="ui-win__st" data-st>Waiting</span><span class="ui-win__age">Fri 9:15</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">GD</span><span class="ui-win__who">Georgi Dimitrov</span><span class="ui-win__sub">Cleaning · Dr Ivanova</span><span class="ui-win__st is-done" data-st>Confirmed</span><span class="ui-win__age">Fri 10:00</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">SK</span><span class="ui-win__who">Sofia Kostova</span><span class="ui-win__sub">Check-up · Dr Ivanova</span><span class="ui-win__st is-done" data-st>Confirmed</span><span class="ui-win__age">Fri 11:45</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="3">NT</span><span class="ui-win__who">Nikolay Todorov</span><span class="ui-win__sub">Cleaning · Dr Petrov</span><span class="ui-win__st is-done" data-st>Confirmed</span><span class="ui-win__age">Fri 14:00</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="1">VA</span><span class="ui-win__who">Viktoria Angelova</span><span class="ui-win__sub">Check-up · Dr Petrov</span><span class="ui-win__st is-done" data-st>Confirmed</span><span class="ui-win__age">Mon 9:00</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="4">PS</span><span class="ui-win__who">Petar Stoyanov</span><span class="ui-win__sub">Cleaning · Dr Ivanova</span><span class="ui-win__st is-you" data-st>Moved</span><span class="ui-win__age">Mon 10:30</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="2">DH</span><span class="ui-win__who">Daniela Hristova</span><span class="ui-win__sub">Check-up · Dr Ivanova</span><span class="ui-win__st is-done" data-st>Confirmed</span><span class="ui-win__age">Mon 15:15</span></li>
+                  <li class="ui-win__row" data-row><span class="ui-avatar" data-tone="5">KV</span><span class="ui-win__who">Kalin Vasilev</span><span class="ui-win__sub">Cleaning · Dr Petrov</span><span class="ui-win__st is-done" data-st>Confirmed</span><span class="ui-win__age">Tue 9:45</span></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="app__pane app__pane--open" data-ui-loop>
+          <div class="ui ui-panel ui-calendar" data-ui="calendar" data-start="10" data-end="16" data-month="Dec">
+            <div class="ui-cal__head">
+              <div class="ui-cal__month">December <span>2026</span></div>
+              <span class="ui-spacer"></span>
+              <span class="ui-chip ui-chip--plain ui-chip--ink" data-cal-range>Dec 10 – 16</span>
+              <span class="ui-cal__nav" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><path d="M10 4 6 8l4 4"/></svg></span>
+              <span class="ui-cal__nav" aria-hidden="true"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m6 4 4 4-4 4"/></svg></span>
+            </div>
+            <div class="ui-cal__dow" aria-hidden="true"><span>Mo</span><span>Tu</span><span>We</span><span>Th</span><span>Fr</span><span>Sa</span><span>Su</span></div>
+            <div class="ui-cal__days">
+              <span class="ui-cal__d is-out"><b>30</b></span><span class="ui-cal__d" data-d="1"><b>1</b></span><span class="ui-cal__d" data-d="2"><b>2</b></span><span class="ui-cal__d" data-d="3"><b>3</b></span><span class="ui-cal__d" data-d="4"><b>4</b></span><span class="ui-cal__d" data-d="5"><b>5</b></span><span class="ui-cal__d" data-d="6"><b>6</b></span>
+              <span class="ui-cal__d" data-d="7"><b>7</b></span><span class="ui-cal__d" data-d="8"><b>8</b></span><span class="ui-cal__d is-today" data-d="9"><b>9</b></span><span class="ui-cal__d is-start" data-d="10"><b>10</b></span><span class="ui-cal__d is-in" data-d="11"><b>11</b></span><span class="ui-cal__d is-in" data-d="12"><b>12</b></span><span class="ui-cal__d is-in" data-d="13"><b>13</b></span>
+              <span class="ui-cal__d is-in" data-d="14"><b>14</b></span><span class="ui-cal__d is-in" data-d="15"><b>15</b></span><span class="ui-cal__d is-end" data-d="16"><b>16</b></span><span class="ui-cal__d" data-d="17"><b>17</b></span><span class="ui-cal__d is-mark" data-d="18"><b>18</b></span><span class="ui-cal__d" data-d="19"><b>19</b></span><span class="ui-cal__d" data-d="20"><b>20</b></span>
+              <span class="ui-cal__d" data-d="21"><b>21</b></span><span class="ui-cal__d" data-d="22"><b>22</b></span><span class="ui-cal__d" data-d="23"><b>23</b></span><span class="ui-cal__d" data-d="24"><b>24</b></span><span class="ui-cal__d" data-d="25"><b>25</b></span><span class="ui-cal__d" data-d="26"><b>26</b></span><span class="ui-cal__d" data-d="27"><b>27</b></span>
+              <span class="ui-cal__d" data-d="28"><b>28</b></span><span class="ui-cal__d" data-d="29"><b>29</b></span><span class="ui-cal__d" data-d="30"><b>30</b></span><span class="ui-cal__d" data-d="31"><b>31</b></span><span class="ui-cal__d is-out"><b>1</b></span><span class="ui-cal__d is-out"><b>2</b></span><span class="ui-cal__d is-out"><b>3</b></span>
+            </div>
+            <div class="ui-cal__events">
+              <div class="ui-cal__ev" data-ev="10">
+                <span class="ui-cal__date"><b>10</b><i>Dec</i></span>
+                <span class="ui-cal__evtext"><span class="ui-cal__evtitle">Check-up · Maria Georgieva</span><span class="ui-cal__evsub">Dr Ivanova, 11:00, booked by phone at 21:40</span></span>
+              </div>
+              <div class="ui-cal__ev" data-ev="11">
+                <span class="ui-cal__date"><b>11</b><i>Dec</i></span>
+                <span class="ui-cal__evtext"><span class="ui-cal__evtitle">Cleaning · Georgi Dimitrov</span><span class="ui-cal__evsub">Dr Ivanova, 10:00, confirmed</span></span>
+              </div>
+              <div class="ui-cal__ev" data-ev="18">
+                <span class="ui-cal__date"><b>18</b><i>Dec</i></span>
+                <span class="ui-cal__evtext"><span class="ui-cal__evtitle">Last day before the holidays</span><span class="ui-cal__evsub">Clinic hours 9:00 to 12:00</span></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="answered" aria-labelledby="answered-h">
+    <div class="wrap">
+      <div class="grid">
+        <div class="span-5" data-moment="liquid-type">
+          <h2 id="answered-h" class="mo-lt__type">Every call to your clinic, answered</h2>
+          <p class="t-lead muted">The phone rings during a filling, at lunch and after you lock up. CallNine takes each of those calls the same way your best receptionist would.</p>
+        </div>
+        <div class="span-6 start-7 stats" data-moment="counter-rolls">
+          <div class="stat"><p class="t-stat">24/7</p><p class="t-small muted">the line stays open, holidays too</p></div>
+          <div class="stat"><p class="t-stat">3</p><p class="t-small muted">free times offered when a slot is taken</p></div>
+          <div class="stat"><p class="t-stat">10</p><p class="t-small muted">digits in the code a patient uses to change a visit</p></div>
+          <div class="stat"><p class="t-stat">15 min</p><p class="t-small muted">steps between start times in the schedule</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="--hm: 2" id="steps" aria-labelledby="steps-h">
+    <div class="wrap">
+      <div class="section-head">
+        <h2 id="steps-h">One call, three steps to a booked chair</h2>
+      </div>
+      <div class="grid">
+        <article class="card card--row card--open span-4">
+          <span class="step-num">1</span>
+          <h3>Free times offered on the phone</h3>
+          <p>CallNine checks each doctor's hours and offers up to three free times that fit the visit.</p>
+          <div class="panel"><div class="step-stage">
+            <div class="slots" aria-hidden="true">
+              <div class="slot-pick"><b>9:15</b><span class="muted">Dr Ivanova</span></div>
+              <div class="slot-pick is-on"><b>11:00</b><span class="muted">Dr Ivanova</span></div>
+              <div class="slot-pick"><b>14:30</b><span class="muted">Dr Ivanova</span></div>
+            </div>
+          </div></div>
+        </article>
+        <article class="card card--row card--open span-4">
+          <span class="step-num">2</span>
+          <h3>A booking code for the patient</h3>
+          <p>The patient hears a ten-digit code. With it they can move or cancel by phone later.</p>
+          <div class="panel"><div class="step-stage">
+            <div class="code-card" aria-hidden="true">
+              <span class="t-small muted">Booking code</span>
+              <span class="code-card__code">4821 0937 55</span>
+              <span class="t-small">Check-up · Thursday 11:00</span>
+            </div>
+          </div></div>
+        </article>
+        <article class="card card--row card--open span-4">
+          <span class="step-num">3</span>
+          <h3>Callback tasks for your team</h3>
+          <p>Bookings can wait for your approval, and calls that need a person become callback tasks.</p>
+          <div class="panel"><div class="stage stage--fade-b"><div class="at-rise fit" style="--fit-max:380px;--ax:max(20px, 50% - 190px);--ay:36px;--ay-sm:16px">
+            <div class="ui ui-notify" data-ui="notify">
+              <ul class="ui-notify__list" data-notify-list>
+                <li class="ui-note"><span class="ui-agent ui-note__av" aria-hidden="true"></span><span class="ui-note__text"><span class="ui-note__title">New booking to approve<time>now</time></span><span class="ui-note__body">Maria Georgieva, check-up on Thursday</span></span><span class="ui-btn ui-btn--sm ui-note__btn">Approve</span></li>
+                <li class="ui-note"><span class="ui-avatar ui-note__av" data-tone="3">IP</span><span class="ui-note__text"><span class="ui-note__title">Ivan Popov asked for a callback<time>9m</time></span><span class="ui-note__body">Question about a crown</span></span></li>
+                <li class="ui-note"><span class="ui-note__ico"><svg class="ui-icon" viewBox="0 0 16 16"><path d="m3.5 8.4 2.8 2.8 6.2-6.4"/></svg></span><span class="ui-note__text"><span class="ui-note__title">Visit moved<time>1h</time></span><span class="ui-note__body">Petar Stoyanov, now Monday 10:30</span></span></li>
+              </ul>
+            </div>
+          </div></div></div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="section" style="--hm: 2" id="faq" aria-labelledby="faq-h">
+    <div class="wrap grid">
+      <div class="section-head span-5"><h2 id="faq-h">Questions clinics ask</h2></div>
+      <div class="faq span-6 start-7">
+        <div class="faq__item"><h3>What does CallNine do when a patient's time is taken?</h3><p>CallNine offers up to three other free times with the same doctor or service, and books the one the patient picks.</p></div>
+        <div class="faq__item"><h3>Can we check bookings before they are final?</h3><p>Yes. Choose approval mode in Settings and every phone booking waits for a person on your team to confirm it.</p></div>
+        <div class="faq__item"><h3>How long does the CallNine setup take?</h3><p>Four steps: your clinic's name, your doctors, your services and their length. Working hours start at Monday to Friday, 9 to 12 and 13 to 17, and you can change them.</p></div>
+        <div class="faq__item"><h3>What can callers ask besides booking?</h3><p>Anything you add to the clinic answers, such as your hours, prices or where to park.</p></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="section" id="contact" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Book a demo</h2>
+        <p>We set CallNine up with your doctors and services and call your new line together.</p>
+      </div>
+      <form class="form demo-form" action="mailto:hello@callnine.example" method="post" enctype="text/plain" data-endpoint="" novalidate>
+        <div class="field"><label for="f-name">Your name</label>
+          <input id="f-name" name="name" type="text" autocomplete="name" required aria-describedby="f-name-err">
+          <p class="field__error" id="f-name-err" hidden>Write your name.</p></div>
+        <div class="field"><label for="f-clinic">Clinic</label>
+          <input id="f-clinic" name="clinic" type="text" autocomplete="organization" required aria-describedby="f-clinic-err">
+          <p class="field__error" id="f-clinic-err" hidden>Write your clinic's name.</p></div>
+        <div class="field"><label for="f-email">Email</label>
+          <input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required aria-describedby="f-email-err">
+          <p class="field__error" id="f-email-err" hidden>Write an email address with an @, like name@example.com.</p></div>
+        <div class="btn-row"><button class="btn btn--primary btn--xl" type="submit">Book a demo<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"><path class="m-arrow__stem" d="M1 6h8"/><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"/></svg></button></div>
+        <p class="form__status" role="status" data-form-status></p>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer class="site-foot" aria-label="Footer">
+  <div class="wrap">
+    <div class="site-foot__top">
+      <div class="site-foot__brand">
+        <a class="site-foot__logo" href="#top"><img src="/mark.svg" alt="" width="26" height="36">CallNine</a>
+        <p>The phone receptionist for dental clinics.</p>
+        <p class="site-foot__legal">&copy; 2026 CallNine. All rights reserved.</p>
+      </div>
+      <nav class="site-foot__col" aria-label="Product"><h3>Product</h3><a href="#product">Calendar</a><a href="#steps">How it works</a><a href="#faq">Questions</a></nav>
+      <nav class="site-foot__col" aria-label="Clinics"><h3>Clinics</h3><a href="#contact">Book a demo</a><a href="mailto:hello@callnine.example">Contact</a></nav>
+      <nav class="site-foot__col" aria-label="Staff"><h3>Staff</h3><a href="/staff">Sign in</a></nav>
+    </div>
+    <p class="ring-count" aria-live="polite">The line has rung <b>321,423</b> times</p>
+    <div class="site-foot__word">
+      <svg viewBox="-2 8 765 192" aria-hidden="true"><text x="0" y="196">callnine</text></svg>
+      <button class="ring-word" type="button" aria-label="Ring the CallNine line"><canvas></canvas></button>
+    </div>
+  </div>
+</footer>
+
+<script type="module" src="assets/system.js"></script>
+<script type="module" src="assets/motion/motion.js"></script>
+<script type="module" src="assets/layout/layout.js"></script>
+<script type="module" src="assets/voice-field.js"></script>
+<script>
+/* The footer wordmark as boxes. A click (or Enter) rings the line: a wave spreads from the point,
+   knocks the boxes out, tints them, and they spring back. Reduced motion keeps only the tint. */
+(() => {
+  const host = document.querySelector('.site-foot__word');
+  const btn = host && host.querySelector('.ring-word');
+  if (!btn || !btn.querySelector('canvas').getContext) return;
+  const cv = btn.querySelector('canvas'), ctx = cv.getContext('2d');
+  const label = document.querySelector('.ring-count');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const accent = getComputedStyle(document.documentElement).getPropertyValue('--p-accent').trim() || '#d81b56';
+  const mix = (a, b, t) => a.map((v, i) => Math.round(v + (b[i] - v) * t));
+  const rgb = c => { const x = document.createElement('canvas').getContext('2d'); x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+  let base, hot, W = 0, H = 0, dpr = 1, pts = [], waves = [], raf = 0, last = 0, mouse = null;
+  let rings = 0;
+  try { rings = +localStorage.getItem('callnine-rings') || 0; } catch {}
+  const BASE = 321423;   // demo starting count shown to every visitor, not measured usage
+  const say = () => { label.innerHTML = 'The line has rung <b>' + (BASE + rings).toLocaleString('en-GB') + '</b> times'; };
+  say();
+
+  function build() {
+    W = host.clientWidth; H = Math.round(W * 192 / 765); dpr = Math.min(devicePixelRatio || 1, 2);
+    cv.width = W * dpr; cv.height = H * dpr; host.style.height = H + 'px';
+    base = rgb(getComputedStyle(host.querySelector('text')).fill); hot = rgb(accent);
+    const s = W / 765, off = document.createElement('canvas'); off.width = W; off.height = H;
+    const o = off.getContext('2d');
+    o.font = '700 ' + 238 * s + 'px Commissioner, sans-serif';
+    if ('letterSpacing' in o) o.letterSpacing = -0.04 * 238 * s + 'px';
+    o.fillText('callnine', 2 * s, 188 * s);
+    const data = o.getImageData(0, 0, W, H).data, cell = Math.max(4, Math.round(W / 200));
+    pts = [];
+    for (let y = cell / 2; y < H; y += cell) for (let x = cell / 2; x < W; x += cell) {
+      if (data[(Math.floor(y) * W + Math.floor(x)) * 4 + 3] < 128) continue;
+      const t = y / H, n = Math.abs(Math.sin(x * 12.9898 + y * 78.233) * 43758.5453) % 1;
+      if (t > 0.62 && n < (t - 0.62) * 1.1) continue;        // thin the lowest third, never below half
+      const size = t < 0.62 ? cell - 1 : Math.max(2.5, (cell - 1) * (1 - (t - 0.62) * 1.1));
+      pts.push({ x, y, ox: x, oy: y, vx: 0, vy: 0, s: size, heat: 0 });
+    }
+    host.classList.add('is-live');
+    draw();
+  }
+
+  function draw() {
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
+    for (const p of pts) {
+      ctx.fillStyle = p.heat > 0.02 ? 'rgb(' + mix(base, hot, Math.min(1, p.heat)) + ')' : 'rgb(' + base + ')';
+      ctx.fillRect(p.x - p.s / 2, p.y - p.s / 2, p.s, p.s);
+    }
+    for (const w of waves) {
+      ctx.strokeStyle = accent; ctx.globalAlpha = Math.max(0, 0.5 * (1 - w.r / w.max)); ctx.lineWidth = 2;
+      for (const k of [0, 36]) if (w.r - k > 0) { ctx.beginPath(); ctx.arc(w.x, w.y, w.r - k, 0, Math.PI * 2); ctx.stroke(); }
+      ctx.globalAlpha = 1;
+    }
+  }
+
+  function tick(now) {
+    const dt = Math.min(32, now - last) / 16.67; last = now;
+    let busy = waves.length > 0;
+    for (const w of waves) w.r += 9 * dt;
+    waves = waves.filter(w => w.r - 36 < w.max);
+    for (const p of pts) {
+      for (const w of waves) {
+        const dx = p.ox - w.x, dy = p.oy - w.y, d = Math.hypot(dx, dy) || 1, gap = Math.abs(d - w.r);
+        if (gap < 22) {
+          const f = (1 - gap / 22) * (reduce ? 0 : 2.4) * (1 - w.r / w.max);
+          p.vx += dx / d * f * dt; p.vy += dy / d * f * dt - (reduce ? 0 : 0.6 * f * dt);
+          p.heat = Math.max(p.heat, 1 - w.r / w.max);
+        }
+      }
+      if (mouse && !reduce) {
+        const dx = p.x - mouse.x, dy = p.y - mouse.y, d2 = dx * dx + dy * dy;
+        if (d2 < 3600) { const d = Math.sqrt(d2) || 1, f = (1 - d / 60) * 0.9; p.vx += dx / d * f * dt; p.vy += dy / d * f * dt; }
+      }
+      p.vx += (p.ox - p.x) * 0.045 * dt; p.vy += (p.oy - p.y) * 0.045 * dt;
+      p.vx *= Math.pow(0.86, dt); p.vy *= Math.pow(0.86, dt);
+      p.x += p.vx * dt; p.y += p.vy * dt;
+      p.heat *= Math.pow(0.95, dt);
+      if (Math.abs(p.vx) + Math.abs(p.vy) > 0.02 || Math.abs(p.x - p.ox) + Math.abs(p.y - p.oy) > 0.3 || p.heat > 0.02) busy = true;
+    }
+    draw();
+    raf = busy || mouse ? requestAnimationFrame(tick) : 0;
+  }
+  const run = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(tick); } };
+
+  function ring(x, y) {
+    waves.push({ x, y, r: 0, max: Math.hypot(Math.max(x, W - x), Math.max(y, H - y)) + 40 });
+    rings++; try { localStorage.setItem('callnine-rings', rings); } catch {}
+    say(); run();
+  }
+  btn.addEventListener('click', e => {
+    const r = cv.getBoundingClientRect();
+    e.detail ? ring(e.clientX - r.left, e.clientY - r.top) : ring(W / 2, H / 2);   // detail 0: Enter or Space
+  });
+  btn.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse') return; const r = cv.getBoundingClientRect(); mouse = { x: e.clientX - r.left, y: e.clientY - r.top }; run(); });
+  btn.addEventListener('pointerleave', () => { mouse = null; });
+
+  let wait;
+  addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(() => { if (host.clientWidth !== W) build(); }, 150); });
+  (document.fonts ? document.fonts.load('700 100px Commissioner') : Promise.resolve()).then(build, build);
+})();
+</script>
+<script>
+/* Scroll and pointer motion: hero depth and parallax, the app window swinging upright, reveals.
+   Reduced motion: nothing runs, the page stays as written. */
+(() => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+  const root = document.documentElement;
+  root.classList.add('fx3d');
+  const hero = document.querySelector('.hero-call'), app = document.querySelector('.app.ui'), line = document.querySelector('.scroll-line');
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  const io = new IntersectionObserver(entries => entries.forEach(e => {
+    if (!e.isIntersecting) return;
+    const el = e.target;
+    io.unobserve(el);
+    el.classList.add('is-in');
+    // hand the element back to its own styles (hover lifts) once it has landed
+    el.addEventListener('transitionend', function done(ev) {
+      if (ev.target !== el || ev.propertyName !== 'transform') return;
+      el.removeEventListener('transitionend', done);
+      el.removeAttribute('data-reveal'); el.classList.remove('is-in'); el.style.removeProperty('--i');
+    });
+  }), { rootMargin: '0px 0px -10% 0px' });
+  [['#product .grid > *', 'up'], ['#steps .section-head', 'up'], ['#steps .card', 'flip'], ['#faq .section-head', 'up'],
+   ['.faq__item', 'up'], ['#contact .section-head, #contact form', 'up'], ['.site-foot__top > *', 'up']]
+    .forEach(([sel, kind]) => document.querySelectorAll(sel).forEach((el, i) => {
+      el.dataset.reveal = kind; el.style.setProperty('--i', i % 4); io.observe(el);
+    }));
+
+  let px = 0, py = 0, tx = 0, ty = 0, queued = false;
+  function frame() {
+    queued = false;
+    const vh = innerHeight, max = root.scrollHeight - vh;
+    if (line) line.style.transform = 'scaleX(' + (max > 0 ? scrollY / max : 0).toFixed(4) + ')';
+    if (hero) {
+      hero.style.setProperty('--hp', clamp(-hero.getBoundingClientRect().top / vh, 0, 1).toFixed(3));
+      px += (tx - px) * 0.08; py += (ty - py) * 0.08;
+      hero.style.setProperty('--rx', px.toFixed(2)); hero.style.setProperty('--ry', py.toFixed(2));
+    }
+    if (app) app.style.setProperty('--ap', clamp((vh - app.getBoundingClientRect().top) / (vh * 0.8), 0, 1).toFixed(3));
+    if (Math.abs(tx - px) > 0.02 || Math.abs(ty - py) > 0.02) request();
+  }
+  const request = () => { if (!queued) { queued = true; requestAnimationFrame(frame); } };
+  addEventListener('scroll', request, { passive: true });
+  addEventListener('resize', request);
+  if (hero && matchMedia('(hover: hover) and (pointer: fine)').matches) {
+    hero.addEventListener('pointermove', e => {
+      const r = hero.getBoundingClientRect();
+      tx = ((e.clientX - r.left) / r.width - 0.5) * 16; ty = -((e.clientY - r.top) / r.height - 0.5) * 12; request();
+    });
+    hero.addEventListener('pointerleave', () => { tx = 0; ty = 0; request(); });
+  }
+  request();
+})();
+</script>
+</body>
+</html>

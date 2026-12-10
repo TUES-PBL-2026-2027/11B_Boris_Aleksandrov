@@ -1,0 +1,11 @@
+.env
+.env.*
+!.env.example
+backend/target/
+frontend/node_modules/
+frontend/.next/
+*.log
+.DS_Store
+frontend/.taste-skill/
+frontend/public/.taste-skill/
+*.tsbuildinfo

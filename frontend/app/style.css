@@ -1,0 +1,694 @@
+/* Commissioner for UI, Source Serif 4 for display; OFL, self-hosted from Fontsource. */
+@font-face {
+  font-family: Commissioner;
+  src: url("/fonts/commissioner-latin.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: Commissioner;
+  src: url("/fonts/commissioner-cyrillic.woff2") format("woff2");
+  font-weight: 100 900;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("/fonts/source-serif-latin.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Source Serif 4";
+  src: url("/fonts/source-serif-cyrillic.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+}
+:root {
+  color-scheme: light;
+  --font-ui: Commissioner, -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-display: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --bg: #f5f5f7;
+  --card: #ffffff;
+  --ink: #1d1d1f;
+  --muted: #6e6e73;
+  --line: #d2d2d7;
+  --hair: rgba(0, 0, 0, 0.08);
+  --accent: #d81b56;
+  --accent-text: #c4164c;
+  --tint: rgba(216, 27, 86, 0.1);
+  --ok-bg: #e3f5e8;
+  --ok-ink: #1e5a2f;
+  --warn-bg: #fff3d6;
+  --warn-ink: #6a4300;
+  --off-bg: #f0f0f2;
+  --danger: #c0162a;
+  --glass: rgba(255, 255, 255, 0.72);
+  --mark: #e0245e;
+  --shadow:
+    0 1px 2px rgba(0, 0, 0, 0.04),
+    0 8px 28px rgba(0, 0, 0, 0.05);
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 1rem/1.5 var(--font-ui);
+  letter-spacing: -0.006em;
+  -webkit-font-smoothing: antialiased;
+}
+button,
+input,
+select {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+/* Buttons: pill shape, feedback on press */
+button {
+  border: 0;
+  border-radius: 980px;
+  color: white;
+  background: var(--accent);
+  padding: 10px 20px;
+  min-height: 44px;
+  cursor: pointer;
+  font-weight: 600;
+  transition:
+    transform 160ms var(--ease),
+    background-color 150ms ease,
+    filter 150ms ease;
+}
+button:active:enabled {
+  transform: scale(0.97);
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+:focus-visible {
+  outline: 3px solid rgba(216, 27, 86, 0.45);
+  outline-offset: 2px;
+}
+
+/* Fields */
+input,
+select {
+  padding: 11px 14px;
+  min-height: 44px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  min-width: 0;
+  max-width: 100%;
+  background: var(--card);
+  color: var(--ink);
+  transition:
+    border-color 150ms ease-out,
+    box-shadow 150ms ease-out;
+}
+input:focus,
+select:focus {
+  outline: none;
+  border-color: var(--accent);
+  box-shadow: 0 0 0 4px var(--tint);
+}
+label {
+  display: grid;
+  gap: 6px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+
+/* Type: tighter tracking and leading as size grows */
+h1,
+h2,
+h3,
+p {
+  margin: 0 0 12px;
+}
+h1 {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: clamp(2.1rem, 4vw, 2.9rem);
+  line-height: 1.06;
+  letter-spacing: -0.02em;
+  font-weight: 500;
+}
+h2 {
+  font-size: 1.3rem;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+h2:first-letter {
+  text-transform: uppercase;
+}
+h3 {
+  margin-top: 22px;
+  font-size: 1.0625rem;
+  font-weight: 600;
+}
+small {
+  display: block;
+  font-size: 0.85rem;
+  letter-spacing: 0;
+  color: var(--muted);
+}
+.brand {
+  font-size: 1.3rem;
+  letter-spacing: -0.03em;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Login */
+.login {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: clamp(24px, 4vw, 64px);
+  padding: clamp(20px, 5vw, 72px);
+}
+.hero {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(28px, 5vh, 48px);
+}
+/* Mark ring centre sits at 50% x, 37% y of the SVG viewBox. */
+.heroMark {
+  position: relative;
+  width: clamp(72px, 8vw, 104px);
+  animation: rise 600ms var(--ease) both;
+}
+.heroMark img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.heroMark::before,
+.heroMark::after {
+  content: "";
+  position: absolute;
+  left: 6%;
+  top: 37%;
+  width: 88%;
+  aspect-ratio: 1;
+  translate: 0 -50%;
+  border: 1.5px solid var(--mark);
+  border-radius: 50%;
+  opacity: 0;
+  animation: ring 3.2s var(--ease) 800ms infinite;
+}
+.heroMark::after {
+  animation-delay: 2.4s;
+}
+.hero > div:last-child {
+  max-width: 34rem;
+  animation: rise 600ms var(--ease) 100ms both;
+}
+.hero .brand {
+  color: var(--accent-text);
+  font-size: 1.0625rem;
+  letter-spacing: -0.01em;
+  margin-bottom: 10px;
+}
+.hero h2 {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: clamp(2.5rem, 5vw, 4.25rem);
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  font-weight: 450;
+  text-wrap: balance;
+}
+.hero h2:first-letter {
+  text-transform: none;
+}
+.hero p:last-child {
+  color: var(--muted);
+  font-size: 1.1875rem;
+  max-width: 30rem;
+}
+.loginBox {
+  background: var(--card);
+  border-radius: 22px;
+  box-shadow: var(--shadow);
+  padding: clamp(24px, 5vw, 44px);
+  width: min(420px, 100%);
+  justify-self: center;
+  animation: rise 600ms var(--ease) 180ms both;
+}
+.loginBox h1 {
+  font-size: 2rem;
+  margin: 0 0 24px;
+}
+.loginBox form {
+  display: grid;
+  gap: 16px;
+}
+.loginBox button[type="submit"] {
+  margin-top: 6px;
+}
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+}
+@keyframes ring {
+  0% {
+    opacity: 0.45;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 2.2;
+  }
+}
+
+/* App shell: translucent sidebar material */
+.shell {
+  display: grid;
+  grid-template-columns: 232px 1fr;
+  min-height: 100vh;
+}
+aside {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  background: var(--glass);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border-right: 1px solid var(--hair);
+  padding: 28px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+aside .brand {
+  padding: 0 10px;
+}
+nav {
+  display: grid;
+  gap: 2px;
+}
+nav button,
+.exit,
+.plain,
+.dates button {
+  background: transparent;
+  color: var(--accent-text);
+}
+nav button,
+.exit {
+  text-align: left;
+  color: var(--ink);
+  font-weight: 500;
+  border-radius: 10px;
+  padding: 9px 12px;
+  min-height: 40px;
+}
+nav button[aria-current] {
+  background: var(--tint);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.exit {
+  margin-top: auto;
+  color: var(--muted);
+}
+.workspace {
+  padding: clamp(20px, 4vw, 56px);
+  max-width: 1250px;
+  min-width: 0;
+}
+header,
+.toolbar,
+.dates,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+header,
+.toolbar {
+  justify-content: space-between;
+  margin-bottom: 24px;
+}
+header p {
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+.dates {
+  gap: 4px;
+}
+.dates button {
+  font-size: 1.4rem;
+  padding: 2px 12px;
+}
+.dates [aria-pressed] {
+  font-size: 1rem;
+  padding: 7px 16px;
+}
+.dates [aria-pressed="true"] {
+  background: var(--tint);
+}
+
+/* Cards */
+.panel,
+.metrics > div {
+  background: var(--card);
+  border-radius: 18px;
+  box-shadow: var(--shadow);
+  padding: clamp(18px, 2.4vw, 28px);
+  margin: 18px 0;
+}
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px;
+}
+.metrics > div {
+  margin: 0;
+  color: var(--muted);
+}
+.metrics strong {
+  font-family: var(--font-display);
+  font-optical-sizing: auto;
+  font-size: 3rem;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums lining-nums;
+  margin-bottom: 6px;
+  display: block;
+  color: var(--ink);
+}
+.fields {
+  display: flex;
+  align-items: end;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 15px 0;
+}
+.fields label {
+  flex: 1;
+  min-width: 130px;
+}
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 0;
+  border-top: 1px solid var(--hair);
+}
+.plain {
+  padding: 6px 12px;
+  min-height: 36px;
+  font-size: 0.94rem;
+}
+.check {
+  display: flex;
+  align-items: center;
+  margin: 8px 0;
+}
+.check input {
+  accent-color: var(--accent);
+  min-height: 0;
+}
+.visit {
+  flex-wrap: wrap;
+  justify-content: flex-start;
+}
+.actions {
+  flex-wrap: wrap;
+  margin-left: auto;
+}
+.visit form {
+  width: 100%;
+}
+.status {
+  border-radius: 980px;
+  padding: 3px 10px;
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.pending {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+.cancelled {
+  background: var(--off-bg);
+  color: var(--muted);
+}
+.error,
+[role="alert"] {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* Onboarding steps */
+.steps {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.steps li {
+  border: 0;
+  padding: 6px 14px 6px 6px;
+  border-radius: 980px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  color: var(--muted);
+  gap: 8px;
+}
+.steps span {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+.steps [aria-current] {
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.steps [aria-current] span {
+  background: var(--accent);
+  color: white;
+}
+
+/* Week calendar: tint marks event status */
+.week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(120px, 1fr));
+  gap: 8px;
+  overflow-x: auto;
+}
+.week .panel {
+  margin: 0;
+  padding: 10px;
+  min-height: 220px;
+}
+.week .plain {
+  width: 100%;
+  text-align: left;
+  padding: 4px 6px 10px;
+}
+.week [aria-current] {
+  text-decoration: underline;
+}
+.slot {
+  background: var(--ok-bg);
+  color: var(--ok-ink);
+  border-radius: 8px;
+  padding: 6px 8px;
+  margin-bottom: 6px;
+  font-size: 0.88rem;
+}
+.slot strong {
+  display: block;
+  font-variant-numeric: tabular-nums;
+}
+.slot small {
+  color: inherit;
+  opacity: 0.85;
+}
+.slot.pending {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+}
+.slot.cancelled {
+  background: var(--off-bg);
+  color: var(--muted);
+  text-decoration: line-through;
+}
+
+@media (max-width: 760px) {
+  .login {
+    grid-template-columns: 1fr;
+    align-content: start;
+    padding: 40px 16px;
+  }
+  .shell {
+    display: block;
+  }
+  aside {
+    height: auto;
+    z-index: 1;
+    padding: 10px 16px;
+    gap: 8px;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--hair);
+  }
+  aside .brand {
+    padding: 0;
+  }
+  nav {
+    grid-column: 1/-1;
+    grid-row: 2;
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    mask-image: linear-gradient(to right, black 85%, transparent);
+  }
+  nav button {
+    white-space: nowrap;
+    padding: 7px 12px;
+    min-height: 36px;
+  }
+  .exit {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0;
+  }
+  .toolbar {
+    flex-wrap: wrap;
+  }
+  .actions {
+    margin: 0;
+  }
+  .workspace {
+    padding: 20px 16px;
+  }
+  li {
+    flex-wrap: wrap;
+  }
+}
+
+/* Hover only where a real pointer exists; touch taps would stick. */
+@media (hover: hover) and (pointer: fine) {
+  button:hover:enabled {
+    filter: brightness(1.08);
+  }
+  nav button:hover:enabled,
+  .exit:hover:enabled {
+    filter: none;
+    background: var(--hair);
+  }
+  .plain:hover:enabled {
+    filter: none;
+    background: var(--tint);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .heroMark,
+  .hero > div:last-child,
+  .loginBox {
+    animation-name: fade;
+    animation-duration: 200ms;
+  }
+  .heroMark::before,
+  .heroMark::after {
+    animation: none;
+  }
+  button:active:enabled {
+    transform: none;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #000000;
+    --card: #1c1c1e;
+    --ink: #f5f5f7;
+    --muted: #98989d;
+    --line: #424245;
+    --hair: rgba(255, 255, 255, 0.1);
+    --accent-text: #ff6b93;
+    --tint: rgba(255, 107, 147, 0.16);
+    --ok-bg: rgba(48, 209, 88, 0.16);
+    --ok-ink: #7ee29a;
+    --warn-bg: rgba(255, 214, 10, 0.14);
+    --warn-ink: #ffd60a;
+    --off-bg: rgba(255, 255, 255, 0.08);
+    --danger: #ff6961;
+    --glass: rgba(28, 28, 30, 0.72);
+    --shadow: 0 0 0 1px var(--hair);
+  }
+}
+@media (prefers-reduced-transparency: reduce) {
+  aside {
+    background: var(--card);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+/* Visit rows: times line up in one tabular column; one tinted action, the rest quiet */
+.visit > strong:first-child {
+  flex: none;
+  width: 7.2em;
+  font-variant-numeric: tabular-nums;
+}
+.visit .actions {
+  gap: 2px;
+}
+.visit .status {
+  margin-right: 8px;
+}
+.plain.tinted {
+  background: var(--tint);
+  border-radius: 980px;
+  font-weight: 600;
+}
+.plain.quiet {
+  color: var(--muted);
+}
+@media (hover: hover) and (pointer: fine) {
+  .plain.quiet:hover:enabled {
+    color: var(--danger);
+  }
+}
