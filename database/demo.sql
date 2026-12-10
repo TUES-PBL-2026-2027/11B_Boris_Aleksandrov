@@ -77,4 +77,8 @@ INSERT INTO tasks (clinic_id, phone, note, done) VALUES
   (1, '+35970000020', 'Aleksandar Ruse needs an invoice for his last cleaning.', true),
   (1, '+35970000007', 'Viktoria Angelova asked if her daughter can come to the same visit.', true);
 
+-- Demo numbers are not real patients: mark their visits as reminded so no SMS is ever sent to them.
+UPDATE appointments SET reminded_at = now()
+WHERE clinic_id = 1 AND patient_id IN (SELECT id FROM patients WHERE clinic_id = 1 AND phone LIKE '+35970000%');
+
 COMMIT;

@@ -32,4 +32,13 @@ class SchedulingTest {
         assertEquals("+359888000123", Input.phone("00359 888 000 123"));
         assertThrows(IllegalArgumentException.class, () -> Input.phone("none"));
     }
+
+    @Test
+    void smsReminderTextAndQuietHours() {
+        assertEquals("Напомняне: час в Усмивка на 07.01 в 09:15. Код 1234567890. За промяна се обадете на клиниката.",
+                SmsReminders.text("Усмивка", at(9, 15), "1234567890"));
+        assertTrue(SmsReminders.quietHours(at(8, 59)));
+        assertFalse(SmsReminders.quietHours(at(9, 0)));
+        assertTrue(SmsReminders.quietHours(at(20, 0)));
+    }
 }
