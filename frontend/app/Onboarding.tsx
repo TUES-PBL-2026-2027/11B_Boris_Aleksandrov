@@ -8,9 +8,11 @@ const steps = ["Clinic", "Doctors", "Services", "Done"];
 export default function Onboarding({
   catalog: c,
   mutate,
+  done,
 }: {
   catalog: Catalog;
   mutate: Mutate;
+  done: () => void;
 }) {
   const [step, setStep] = useState(0);
   const [name, setName] = useState(c.clinic.name);
@@ -71,8 +73,8 @@ export default function Onboarding({
         <section className="panel">
           <h2>{c.clinic.name} is ready</h2>
           <p>
-            {c.doctors.length} doctors and {c.services.length} services. New doctors
-            get working hours Monday–Friday, 9–12 and 13–17, and every
+            {c.doctors.length} doctors and {c.services.length} services. New
+            doctors get working hours Monday–Friday, 9–12 and 13–17, and every
             service.
           </p>
           {!ready && (
@@ -80,9 +82,12 @@ export default function Onboarding({
           )}
           <button
             disabled={!ready}
-            onClick={() =>
-              mutate("clinic", { name: c.clinic.name, onboarded: true })
-            }
+            onClick={async () => {
+              if (
+                await mutate("clinic", { name: c.clinic.name, onboarded: true })
+              )
+                done();
+            }}
           >
             Go to dashboard
           </button>
@@ -93,9 +98,7 @@ export default function Onboarding({
           <button className="plain" onClick={() => setStep(step - 1)}>
             ‹ Back
           </button>
-          {step < 3 && (
-            <button onClick={() => setStep(step + 1)}>Next</button>
-          )}
+          {step < 3 && <button onClick={() => setStep(step + 1)}>Next</button>}
         </div>
       )}
     </>

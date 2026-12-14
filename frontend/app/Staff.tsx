@@ -213,7 +213,11 @@ function Dashboard({ token, logout }: { token: string; logout: () => void }) {
         )}
         <div aria-live="polite">{notice}</div>
         {catalog && !catalog.clinic.onboarded && (
-          <Onboarding catalog={catalog} mutate={mutate} />
+          <Onboarding
+            catalog={catalog}
+            mutate={mutate}
+            done={() => setTab(tabs[0])}
+          />
         )}
         {catalog?.clinic.onboarded && activity && (
           <>
@@ -310,7 +314,9 @@ function Dashboard({ token, logout }: { token: string; logout: () => void }) {
                       ›
                     </button>
                   </div>
-                  <button onClick={() => setBooking(true)}>+ New appointment</button>
+                  <button onClick={() => setBooking(true)}>
+                    + New appointment
+                  </button>
                 </div>
                 {booking && (
                   <Booking
@@ -399,7 +405,9 @@ function Dashboard({ token, logout }: { token: string; logout: () => void }) {
                                   )}
                                   <button
                                     className="plain quiet"
-                                    aria-label={"Cancel appointment for " + v.patient}
+                                    aria-label={
+                                      "Cancel appointment for " + v.patient
+                                    }
                                     onClick={() => {
                                       if (confirm("Cancel this appointment?"))
                                         mutate("cancel", {
