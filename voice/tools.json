@@ -1,0 +1,98 @@
+[
+  {
+    "type": "webhook",
+    "name": "catalog",
+    "description": "Данни за клиниката: днешна дата, лекари, услуги, връзки лекар-услуга, работно време и въпроси.",
+    "api_schema": { "method": "GET", "url": "__URL__/api/voice/catalog" }
+  },
+  {
+    "type": "webhook",
+    "name": "slots",
+    "description": "До три свободни часа за лекар, услуга и ден.",
+    "api_schema": {
+      "method": "GET",
+      "url": "__URL__/api/voice/slots",
+      "query_params_schema": {
+        "required": ["practitioner", "service", "day"],
+        "properties": {
+          "practitioner": { "type": "integer", "description": "id на лекаря от catalog (doctors[].id)" },
+          "service": { "type": "integer", "description": "id на услугата от catalog (services[].id)" },
+          "day": { "type": "string", "description": "Ден във формат YYYY-MM-DD" },
+          "after": { "type": "string", "description": "По желание: най-ранен час във формат HH:mm" }
+        }
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "book",
+    "description": "Записва час. Връща reference (код) и status: confirmed или pending.",
+    "api_schema": {
+      "method": "POST",
+      "url": "__URL__/api/voice/book",
+      "request_body_schema": {
+        "type": "object",
+        "required": ["practitioner", "service", "start", "name", "phone"],
+        "properties": {
+          "practitioner": { "type": "integer", "description": "id на лекаря" },
+          "service": { "type": "integer", "description": "id на услугата" },
+          "start": { "type": "string", "description": "Час точно както го е върнал slots, например 2027-01-11T09:00:00" },
+          "name": { "type": "string", "description": "Име на пациента" },
+          "phone": { "type": "string", "description": "Телефон на пациента" }
+        }
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "move",
+    "description": "Премества записан час на нов свободен час.",
+    "api_schema": {
+      "method": "POST",
+      "url": "__URL__/api/voice/move",
+      "request_body_schema": {
+        "type": "object",
+        "required": ["reference", "phone", "start"],
+        "properties": {
+          "reference": { "type": "string", "description": "Десетцифрен код на часа" },
+          "phone": { "type": "string", "description": "Телефонът, с който е записан часът" },
+          "start": { "type": "string", "description": "Нов час във формат YYYY-MM-DDTHH:mm:ss" }
+        }
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "cancel",
+    "description": "Отменя записан час.",
+    "api_schema": {
+      "method": "POST",
+      "url": "__URL__/api/voice/cancel",
+      "request_body_schema": {
+        "type": "object",
+        "required": ["reference", "phone"],
+        "properties": {
+          "reference": { "type": "string", "description": "Десетцифрен код на часа" },
+          "phone": { "type": "string", "description": "Телефонът, с който е записан часът" }
+        }
+      }
+    }
+  },
+  {
+    "type": "webhook",
+    "name": "callback",
+    "description": "Създава задача служител да се обади на пациента.",
+    "api_schema": {
+      "method": "POST",
+      "url": "__URL__/api/voice/callback",
+      "request_body_schema": {
+        "type": "object",
+        "required": ["phone", "note"],
+        "properties": {
+          "phone": { "type": "string", "description": "Телефон за обратно обаждане" },
+          "note": { "type": "string", "description": "Кратка административна причина" }
+        }
+      }
+    }
+  }
+]

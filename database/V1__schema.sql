@@ -1,12 +1,13 @@
-BEGIN;
-
+-- Flyway runs this file once, inside one transaction.
 CREATE EXTENSION IF NOT EXISTS btree_gist;
 CREATE TYPE time_range AS RANGE (subtype = time);
 
 CREATE TABLE clinics (
     clinic_id integer GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     name text NOT NULL CHECK (btrim(name) <> ''),
-    requires_confirmation boolean NOT NULL DEFAULT false
+    requires_confirmation boolean NOT NULL DEFAULT false,
+    -- Added for the app: the setup wizard shows until this is true.
+    onboarded boolean NOT NULL DEFAULT false
 );
 
 CREATE TABLE employees (
@@ -98,6 +99,10 @@ CREATE TABLE appointments (
         CHECK (status IN ('pending', 'confirmed', 'cancelled', 'rescheduled', 'completed')),
     confirmed_by integer,
     rescheduled_from_id integer,
+    -- Added for the app: the code the patient quotes by phone; a moved visit keeps it.
+    reference text NOT NULL CHECK (reference ~ '^[0-9]{10}$'),
+    -- Added for the app: when the SMS reminder was sent; NULL means not yet.
+    reminded_at timestamptz,
     PRIMARY KEY (clinic_id, appointment_id),
     FOREIGN KEY (clinic_id, patient_id)
         REFERENCES patients (clinic_id, patient_id) ON DELETE RESTRICT,
@@ -127,7 +132,10 @@ CREATE TABLE calls (
     started_at timestamptz NOT NULL DEFAULT now(),
     ended_at timestamptz,
     summary text,
+    -- Added for the app: ElevenLabs conversation id, so a webhook delivered twice is stored once.
+    conversation_id text,
     PRIMARY KEY (clinic_id, call_id),
+    UNIQUE (clinic_id, conversation_id),
     FOREIGN KEY (clinic_id, caller_patient_id)
         REFERENCES patients (clinic_id, patient_id) ON DELETE RESTRICT,
     FOREIGN KEY (clinic_id, appointment_id)
@@ -172,6 +180,9 @@ CREATE TABLE faq_items (
 CREATE INDEX patients_phone_idx ON patients (clinic_id, phone);
 CREATE INDEX service_practitioners_service_idx ON service_practitioners (clinic_id, service_id);
 CREATE INDEX appointments_patient_idx ON appointments (clinic_id, patient_id, starts_at);
+-- Added for the app: one active code per clinic; the rescheduled rows of a chain share it.
+CREATE UNIQUE INDEX appointments_reference_idx ON appointments (clinic_id, reference)
+    WHERE status <> 'rescheduled';
 CREATE INDEX appointments_calendar_idx ON appointments (clinic_id, practitioner_id, starts_at);
 CREATE INDEX calls_history_idx ON calls (clinic_id, started_at);
 CREATE INDEX calls_patient_idx ON calls (clinic_id, caller_patient_id, started_at);
@@ -200,5 +211,3 @@ END $$;
 
 CREATE POLICY keep_appointments ON appointments AS RESTRICTIVE FOR DELETE USING (false);
 CREATE POLICY keep_calls ON calls AS RESTRICTIVE FOR DELETE USING (false);
-
-COMMIT;

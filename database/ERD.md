@@ -8,6 +8,7 @@ erDiagram
         integer clinic_id PK
         text name
         boolean requires_confirmation
+        boolean onboarded
     }
     employees {
         integer clinic_id PK, FK, UK
@@ -65,6 +66,8 @@ erDiagram
         text status
         integer confirmed_by FK
         integer rescheduled_from_id FK, UK
+        text reference
+        timestamptz reminded_at
     }
     calls {
         integer clinic_id PK, FK
@@ -75,6 +78,7 @@ erDiagram
         timestamptz started_at
         timestamptz ended_at
         text summary
+        text conversation_id UK
     }
     tasks {
         integer clinic_id PK, FK
@@ -123,4 +127,4 @@ erDiagram
 
 **Връзки.** `||` означава точно един запис, `|o` или `o|` – нула или един, а `o{` – нула или повече. При плътна линия целият външен ключ е част от първичния ключ на зависимата таблица. При прекъсната линия това условие не е изпълнено.
 
-[Описание и правила](README.md) · [SQL схема](schema.sql)
+[Описание и правила](README.md) · [SQL схема](V1__schema.sql)
