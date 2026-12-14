@@ -22,7 +22,7 @@ services:
     environment:
       SCHOOL_JDBC_URL: jdbc:postgresql://db/callnine_school
       SCHOOL_DB_PASSWORD: ${SCHOOL_DB_PASSWORD}
-      STAFF_USER: ${STAFF_USER:-staff}
+      STAFF_USER: ${STAFF_USER:-staff@callnine.local}
       STAFF_PASSWORD: ${STAFF_PASSWORD:?Set STAFF_PASSWORD}
       CLINIC_ID: ${CLINIC_ID:-1}
       TOOLS_SHARED_SECRET: ${TOOLS_SHARED_SECRET:-}

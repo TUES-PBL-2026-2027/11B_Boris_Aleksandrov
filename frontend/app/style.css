@@ -458,7 +458,8 @@ li {
   background: var(--warn-bg);
   color: var(--warn-ink);
 }
-.cancelled {
+.cancelled,
+.completed {
   background: var(--off-bg);
   color: var(--muted);
 }
@@ -540,6 +541,10 @@ li {
 .slot.pending {
   background: var(--warn-bg);
   color: var(--warn-ink);
+}
+.slot.completed {
+  background: var(--off-bg);
+  color: var(--muted);
 }
 .slot.cancelled {
   background: var(--off-bg);

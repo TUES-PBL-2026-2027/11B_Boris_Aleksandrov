@@ -74,8 +74,8 @@ export default function Onboarding({
           <h2>{c.clinic.name} is ready</h2>
           <p>
             {c.doctors.length} doctors and {c.services.length} services. New
-            doctors get working hours Monday–Friday, 9–12 and 13–17, and every
-            service.
+            doctors get working hours Monday–Friday, 9–17 with a lunch break
+            12–13, and every service.
           </p>
           {!ready && (
             <p role="alert">Add at least one doctor and one service.</p>

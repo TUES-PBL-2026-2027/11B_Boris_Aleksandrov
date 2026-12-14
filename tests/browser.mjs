@@ -16,6 +16,8 @@ try {
     assert.equal((await page.goto(base)).status(), 200);
     await noScroll();
     await page.goto(base + "/staff");
+    if (process.env.STAFF_USER)
+      await page.getByLabel("Email").fill(process.env.STAFF_USER);
     await page.getByLabel("Password").fill(process.env.STAFF_PASSWORD);
     await page.getByRole("button", { name: "Sign in" }).click();
 
@@ -24,8 +26,11 @@ try {
     await page.getByRole("button", { name: "Run setup again" }).click();
     await page.getByRole("heading", { name: "Clinic setup" }).waitFor();
     await page.getByLabel("Clinic name").fill("Smile Dental");
-    await page.getByRole("button", { name: "Next" }).first().click();
-    for (let i = 0; i < 2; i++) await page.getByRole("button", { name: "Next" }).click();
+    // Wait for each step to show, so a click never lands on the step that is still saving.
+    for (const next of ["Doctors", "Services", "Done"]) {
+      await page.getByRole("button", { name: "Next" }).first().click();
+      await page.locator('[aria-current="step"]', { hasText: next }).waitFor();
+    }
     await page.getByRole("button", { name: "Go to dashboard" }).click();
     await page.getByRole("heading", { name: "Dashboard" }).waitFor();
     await page.getByText("Smile Dental").first().waitFor();

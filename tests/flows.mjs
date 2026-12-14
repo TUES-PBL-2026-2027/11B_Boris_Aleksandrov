@@ -5,7 +5,7 @@ import { createHmac } from "node:crypto";
 const base = "http://gateway";
 const staff = {
   Authorization:
-    "Basic " + Buffer.from("staff:fixture-user").toString("base64"),
+    "Basic " + Buffer.from("staff@callnine.local:fixture-user").toString("base64"),
   "X-Staff-Action": "1",
 };
 const voice = { Authorization: "Bearer fixture-voice" };
@@ -87,7 +87,8 @@ await ok("staff/confirm/" + reference, null);
 assert.equal((await ok("staff/day?day=" + day))[0].status, "confirmed");
 await ok("voice/cancel", { reference, phone: booking.phone }, voice);
 assert.ok((await ok("staff/slots" + query)).includes(busySlots[0]));
-assert.equal((await ok("staff/book", booking)).status, "pending");
+const last = await ok("staff/book", booking);
+assert.equal(last.status, "pending");
 await ok(
   "voice/callback",
   { phone: booking.phone, note: "Call back" },
@@ -112,9 +113,17 @@ await ok("staff/hours", {
   opens: "09:00",
   closes: "10:00",
 });
-assert.equal(
-  (await ok(`staff/slots?practitioner=${d}&service=${s}&day=${day}`)).length,
-  2,
+const testSlots = `staff/slots?practitioner=${d}&service=${s}&day=${day}`;
+assert.equal((await ok(testSlots)).length, 2);
+await ok("staff/breaks", {
+  practitioner: d,
+  weekday: 1,
+  opens: "09:00",
+  closes: "09:15",
+});
+assert.deepEqual(
+  (await ok(testSlots)).map((t) => t.slice(11, 16)),
+  ["09:15"],
 );
 await ok("staff/records/doctors/" + d, undefined, staff, "DELETE");
 await ok("staff/records/services/" + s, undefined, staff, "DELETE");
@@ -147,6 +156,13 @@ assert.equal(activity.calls[0].seconds, 35);
 assert.equal(activity.pending, 1);
 assert.equal(activity.tasks[0].done, true);
 assert.equal(activity.patients[0].name, "Practice Edit");
+await ok("staff/confirm/" + last.reference, null);
+await ok("staff/complete/" + last.reference, null);
+assert.equal(
+  (await ok("staff/day?day=" + day)).find((v) => v.reference === last.reference)
+    .status,
+  "completed",
+);
 console.log(
   "Passed staff, voice, concurrent booking, scheduling, callback and signed webhook checks.",
 );

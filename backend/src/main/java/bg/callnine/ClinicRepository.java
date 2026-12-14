@@ -45,6 +45,6 @@ class ClinicRepository {
     }
 
     void lockClinic() {
-        number("select id from clinics where id=? for update");
+        number("select clinic_id from clinics where clinic_id=? for update");
     }
 }

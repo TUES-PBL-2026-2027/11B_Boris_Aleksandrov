@@ -22,4 +22,4 @@ if [ "$#" -eq 1 ]; then
 else
     docker compose --env-file .env.school up -d $mode --wait
 fi
-echo "Open http://localhost:${SCHOOL_PORT:-8080}/staff as staff, password STAFF_PASSWORD from .env.school."
+echo "Open http://localhost:${SCHOOL_PORT:-8080}/staff as staff@callnine.local, password STAFF_PASSWORD from .env.school."

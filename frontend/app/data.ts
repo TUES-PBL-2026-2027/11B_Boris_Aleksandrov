@@ -3,7 +3,6 @@ export type Service = Doctor & { minutes: number };
 export type Patient = Doctor & { phone: string };
 export type Faq = { id: number; question: string; answer: string };
 export type Hours = {
-  id: number;
   practitioner_id: number;
   weekday: number;
   opens: string;
@@ -16,12 +15,18 @@ export type Catalog = {
   services: Service[];
   links: { practitioner_id: number; service_id: number }[];
   hours: Hours[];
+  breaks: Hours[];
   faq: Faq[];
 };
 export type Activity = {
   patients: Patient[];
   tasks: { id: number; note: string; phone: string; done: boolean }[];
-  calls: { id: number; received_at: string; seconds: number }[];
+  calls: {
+    id: number;
+    received_at: string;
+    seconds: number;
+    summary: string | null;
+  }[];
   appointments: number;
   callCount: number;
   pending: number;
@@ -56,6 +61,8 @@ export const labels: Record<string, string> = {
   pending: "Awaiting approval",
   confirmed: "Confirmed",
   cancelled: "Cancelled",
+  completed: "Completed",
+  rescheduled: "Moved",
 };
 export function sofiaDate() {
   const parts = new Intl.DateTimeFormat("en-GB", {

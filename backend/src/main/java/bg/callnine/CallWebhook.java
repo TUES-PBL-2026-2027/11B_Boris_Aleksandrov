@@ -72,14 +72,19 @@ class CallWebhook {
         int seconds = metadata.path("call_duration_secs").asInt(-1);
         if (start < 0 || start > Instant.now().getEpochSecond() + 300 || seconds < 0)
             throw new IllegalArgumentException();
+        String caller = metadata.path("phone_call").path("external_number").asText("");
+        String summary = data.path("analysis").path("transcript_summary").asText("");
         repo.change(
                 """
-                insert into calls(clinic_id,conversation_id,received_at,seconds) values (?,?,to_timestamp(?),?)
+                insert into calls(clinic_id,conversation_id,caller_phone,started_at,ended_at,summary)
+                values (?,?,nullif(?,''),to_timestamp(?),to_timestamp(?),nullif(?,''))
                 on conflict(clinic_id,conversation_id) do nothing
                 """,
                 conversation,
+                caller.length() > 30 ? "" : caller,
                 start,
-                seconds);
+                start + seconds,
+                summary.length() > 2000 ? summary.substring(0, 2000) : summary);
         return ResponseEntity.noContent().build();
     }
 }

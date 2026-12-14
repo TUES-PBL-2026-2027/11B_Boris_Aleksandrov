@@ -71,12 +71,13 @@ export default function Page() {
           }}
         >
           <label>
-            Username
+            Email
             <input
               name="user"
+              type="email"
               autoComplete="username"
               required
-              defaultValue="staff"
+              defaultValue="staff@callnine.local"
             />
           </label>
           <label>
@@ -385,7 +386,17 @@ function Dashboard({ token, logout }: { token: string; logout: () => void }) {
                               <span className={"status " + v.status}>
                                 {labels[v.status]}
                               </span>
-                              {v.status !== "cancelled" && (
+                              {v.status === "confirmed" && (
+                                <button
+                                  className="plain"
+                                  onClick={() =>
+                                    mutate("complete/" + v.reference)
+                                  }
+                                >
+                                  Completed
+                                </button>
+                              )}
+                              {["pending", "confirmed"].includes(v.status) && (
                                 <>
                                   <button
                                     className="plain"

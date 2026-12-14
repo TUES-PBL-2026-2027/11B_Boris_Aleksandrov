@@ -18,7 +18,7 @@ class AppointmentController {
 
     @GetMapping("/health")
     Map<String, String> health() {
-        repo.number("select id from clinics where id=?");
+        repo.number("select clinic_id from clinics where clinic_id=?");
         return Map.of("status", "ok");
     }
 
@@ -26,28 +26,36 @@ class AppointmentController {
     Map<String, Object> catalog() {
         return Map.of(
                 "clinic",
-                        repo.rows("select name,approval_required,onboarded from clinics where id=?")
+                        repo.rows(
+                                        "select name,requires_confirmation as approval_required,onboarded"
+                                            + " from clinics where clinic_id=?")
                                 .getFirst(),
                 "doctors",
                         repo.rows(
-                                "select id,name from practitioners where clinic_id=? order by"
-                                    + " name"),
+                                "select practitioner_id as id,full_name as name from practitioners"
+                                    + " where clinic_id=? order by full_name"),
                 "services",
                         repo.rows(
-                                "select id,name,minutes from services where clinic_id=? order by"
-                                    + " name"),
+                                "select service_id as id,name,duration_minutes as minutes from"
+                                    + " services where clinic_id=? order by name"),
                 "links",
                         repo.rows(
                                 "select practitioner_id,service_id from service_practitioners where"
                                     + " clinic_id=?"),
                 "hours",
                         repo.rows(
-                                "select id,practitioner_id,weekday,opens::text,closes::text from"
-                                    + " working_hours where clinic_id=? order by weekday,opens"),
+                                "select practitioner_id,day_of_week as weekday,start_time::text as"
+                                    + " opens,end_time::text as closes from working_hours where"
+                                    + " clinic_id=? order by day_of_week"),
+                "breaks",
+                        repo.rows(
+                                "select practitioner_id,day_of_week as weekday,start_time::text as"
+                                    + " opens,end_time::text as closes from breaks where"
+                                    + " clinic_id=? order by day_of_week,start_time"),
                 "faq",
                         repo.rows(
-                                "select id,question,answer from faq_items where clinic_id=? order"
-                                    + " by id"),
+                                "select faq_id as id,question,answer from faq_items where"
+                                    + " clinic_id=? order by faq_id"),
                 "today", LocalDate.now(SchedulingService.SOFIA));
     }
 
@@ -107,7 +115,8 @@ class AppointmentController {
     @PostMapping({"/api/voice/callback", "/api/staff/callback"})
     void callback(@RequestBody Callback task) {
         repo.change(
-                "insert into tasks(clinic_id,phone,note) values (?,?,?)",
+                "insert into tasks(clinic_id,kind,callback_phone,description) values"
+                    + " (?,'callback',?,?)",
                 Input.phone(task.phone()),
                 Input.text(task.note(), 300));
     }

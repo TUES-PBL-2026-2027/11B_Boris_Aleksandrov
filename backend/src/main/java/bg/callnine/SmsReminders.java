@@ -66,19 +66,19 @@ class SmsReminders {
         LocalDateTime now = LocalDateTime.now(SchedulingService.SOFIA);
         if (quietHours(now)) return;
         List<Map<String, Object>> due = repository.rows("""
-                select a.id, a.reference, a.starts, p.phone, c.name clinic
+                select a.appointment_id id, a.reference, a.starts_at::timestamp starts, p.phone, c.name clinic
                 from appointments a
-                join patients p on p.id = a.patient_id
-                join clinics c on c.id = a.clinic_id
+                join patients p on p.clinic_id = a.clinic_id and p.patient_id = a.patient_id
+                join clinics c on c.clinic_id = a.clinic_id
                 where a.clinic_id = ? and a.status = 'confirmed' and a.reminded_at is null
-                  and a.starts > ? and a.starts <= ?
-                order by a.starts limit 50""", now, now.plusHours(24));
+                  and a.starts_at > ? and a.starts_at <= ?
+                order by a.starts_at limit 50""", now, now.plusHours(24));
         for (Map<String, Object> row : due) {
             LocalDateTime starts = ((java.sql.Timestamp) row.get("starts")).toLocalDateTime();
             String body = text((String) row.get("clinic"), starts, (String) row.get("reference"));
             try {
                 send((String) row.get("phone"), body);
-                repository.change("update appointments set reminded_at = now() where clinic_id = ? and id = ?", row.get("id"));
+                repository.change("update appointments set reminded_at = now() where clinic_id = ? and appointment_id = ?", row.get("id"));
             } catch (Exception e) {
                 // No phone number in the log; the next run retries.
                 log.warn("SMS reminder for appointment {} failed: {}", row.get("id"), e.getMessage());

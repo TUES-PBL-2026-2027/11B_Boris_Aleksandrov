@@ -243,17 +243,46 @@ export default function Settings({
                 {c.hours
                   .filter((h) => h.practitioner_id === d.id)
                   .map((h) => (
-                    <li key={h.id}>
+                    <li key={h.weekday}>
                       {weekdays[h.weekday]} · {h.opens.slice(0, 5)}–
                       {h.closes.slice(0, 5)}
                       <button
                         className="plain"
                         onClick={() =>
-                          mutate("records/hours/" + h.id, undefined, "DELETE")
+                          mutate(
+                            `hours/${d.id}/${h.weekday}`,
+                            undefined,
+                            "DELETE",
+                          )
                         }
                       >
                         Remove
                       </button>
+                      {c.breaks
+                        .filter(
+                          (b) =>
+                            b.practitioner_id === d.id &&
+                            b.weekday === h.weekday,
+                        )
+                        .map((b) => (
+                          <span key={b.opens}>
+                            {" "}
+                            · break {b.opens.slice(0, 5)}–{b.closes.slice(0, 5)}
+                            <button
+                              className="plain"
+                              aria-label={`Remove ${weekdays[h.weekday]} break`}
+                              onClick={() =>
+                                mutate(
+                                  `breaks/${d.id}/${h.weekday}/${b.opens.slice(0, 5)}`,
+                                  undefined,
+                                  "DELETE",
+                                )
+                              }
+                            >
+                              Remove
+                            </button>
+                          </span>
+                        ))}
                     </li>
                   ))}
               </ul>
@@ -261,7 +290,11 @@ export default function Settings({
                 onSubmit={async (e) => {
                   e.preventDefault();
                   const f = new FormData(e.currentTarget);
-                  await mutate("hours", {
+                  // One form, two buttons: the clicked one says hours or a break.
+                  const what = (
+                    e.nativeEvent as SubmitEvent
+                  ).submitter?.getAttribute("value");
+                  await mutate(what === "breaks" ? "breaks" : "hours", {
                     practitioner: d.id,
                     weekday: Number(f.get("weekday")),
                     opens: f.get("opens"),
@@ -289,7 +322,10 @@ export default function Settings({
                     <input type="time" required name="closes" />
                   </label>
                 </div>
-                <button>Add hours</button>
+                <button value="hours">Save hours</button>{" "}
+                <button value="breaks" className="plain">
+                  Add break
+                </button>
               </form>
             </section>
           ))}

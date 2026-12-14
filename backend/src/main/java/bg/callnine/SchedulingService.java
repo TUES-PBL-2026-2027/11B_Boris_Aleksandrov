@@ -59,38 +59,45 @@ class SchedulingService {
         var durations =
                 repo.rows(
                         """
-                        select minutes from services s join service_practitioners sp
-                        on sp.clinic_id=s.clinic_id and sp.service_id=s.id
-                        where s.clinic_id=? and sp.practitioner_id=? and s.id=?
+                        select duration_minutes from services s join service_practitioners sp
+                        on sp.clinic_id=s.clinic_id and sp.service_id=s.service_id
+                        where s.clinic_id=? and sp.practitioner_id=? and s.service_id=?
                         """,
                         doctor,
                         service);
         Input.found(durations.size());
-        return (int) durations.getFirst().get("minutes");
+        return ((Number) durations.getFirst().get("duration_minutes")).intValue();
+    }
+
+    // Times of day (working hours or breaks) for one doctor on one weekday, placed on that day.
+    private List<Window> times(String table, int doctor, LocalDate day) {
+        return repo.jdbc()
+                .query(
+                        "select start_time,end_time from "
+                                + table
+                                + " where clinic_id=? and practitioner_id=? and day_of_week=?",
+                        (rs, i) ->
+                                new Window(
+                                        day.atTime(rs.getObject(1, LocalTime.class)),
+                                        day.atTime(rs.getObject(2, LocalTime.class))),
+                        repo.clinicId(),
+                        doctor,
+                        day.getDayOfWeek().getValue());
     }
 
     List<LocalDateTime> slots(int doctor, int service, LocalDate day, int exclude) {
         if (day == null) throw new IllegalArgumentException();
         int minutes = duration(doctor, service);
-        var hours =
+        var hours = times("working_hours", doctor, day);
+        // A break is busy time, just like a visit.
+        var busy = new ArrayList<>(times("breaks", doctor, day));
+        busy.addAll(
                 repo.jdbc()
                         .query(
                                 """
-                                select opens, closes from working_hours where clinic_id=? and practitioner_id=? and weekday=?
-                                """,
-                                (rs, i) ->
-                                        new Window(
-                                                day.atTime(rs.getObject(1, LocalTime.class)),
-                                                day.atTime(rs.getObject(2, LocalTime.class))),
-                                repo.clinicId(),
-                                doctor,
-                                day.getDayOfWeek().getValue());
-        var busy =
-                repo.jdbc()
-                        .query(
-                                """
-                                select starts, ends from appointments where clinic_id=? and practitioner_id=? and id<>?
-                                and status <> 'cancelled' and starts < ? and ends > ?
+                                select starts_at::timestamp,ends_at::timestamp from appointments
+                                where clinic_id=? and practitioner_id=? and appointment_id<>?
+                                and status in ('pending','confirmed') and starts_at < ? and ends_at > ?
                                 """,
                                 (rs, i) ->
                                         new Window(
@@ -100,7 +107,7 @@ class SchedulingService {
                                 doctor,
                                 exclude,
                                 day.plusDays(1).atStartOfDay(),
-                                day.atStartOfDay());
+                                day.atStartOfDay()));
         return free(hours, busy, minutes, LocalDateTime.now(SOFIA));
     }
 
@@ -117,28 +124,30 @@ class SchedulingService {
         String phone = Input.phone(b.phone());
         String name = Input.text(b.name(), 100);
         var end = end(b.practitioner(), b.service(), b.start(), 0);
-        repo.change(
-                "insert into patients(clinic_id,name,phone) values (?,?,?) on"
-                    + " conflict(clinic_id,phone) do nothing",
-                name,
-                phone);
-        int patient = repo.number("select id from patients where clinic_id=? and phone=?", phone);
+        // A caller is known by phone number; a new number becomes a new patient.
+        var known =
+                repo.rows(
+                        "select patient_id from patients where clinic_id=? and phone=? order by"
+                            + " patient_id limit 1",
+                        phone);
+        int patient =
+                known.isEmpty()
+                        ? repo.number(
+                                "insert into patients(clinic_id,full_name,phone) values (?,?,?)"
+                                    + " returning patient_id",
+                                name,
+                                phone)
+                        : (int) known.getFirst().get("patient_id");
         String ref;
         do {
             ref = Long.toString(random.nextLong(1_000_000_000L, 10_000_000_000L));
         } while (repo.number(
                         "select count(*) from appointments where clinic_id=? and reference=?", ref)
                 > 0);
-        String status =
-                repo.jdbc()
-                        .queryForObject(
-                                "select case when approval_required then 'pending' else 'confirmed'"
-                                    + " end from clinics where id=?",
-                                String.class,
-                                repo.clinicId());
+        String status = repo.number(confirmation) == 1 ? "pending" : "confirmed";
         repo.change(
                 """
-                insert into appointments(clinic_id,reference,patient_id,practitioner_id,service_id,starts,ends,status)
+                insert into appointments(clinic_id,reference,patient_id,practitioner_id,service_id,starts_at,ends_at,status)
                 values (?,?,?,?,?,?,?,?)
                 """,
                 ref,
@@ -151,25 +160,32 @@ class SchedulingService {
         return new Receipt(ref, b.start(), status);
     }
 
+    private static final String confirmation =
+            "select requires_confirmation::int from clinics where clinic_id=?";
+
     @Transactional
     public Receipt change(Change c, boolean cancel, boolean staff) {
         repo.lockClinic();
         var rows =
                 repo.rows(
                         """
-                        select a.id,a.practitioner_id,a.service_id,a.starts,a.status,p.phone from appointments a
-                        join patients p on p.clinic_id=a.clinic_id and p.id=a.patient_id
-                        where a.clinic_id=? and reference=? and status<>'cancelled' and starts>?
+                        select a.appointment_id,a.patient_id,a.practitioner_id,a.service_id,
+                               a.starts_at::timestamp as starts,a.status,a.confirmed_by,p.phone
+                        from appointments a
+                        join patients p on p.clinic_id=a.clinic_id and p.patient_id=a.patient_id
+                        where a.clinic_id=? and a.reference=? and a.status in ('pending','confirmed')
+                          and a.starts_at>now()
                         """,
-                        c.reference(),
-                        LocalDateTime.now(SOFIA));
+                        c.reference());
         Input.found(rows.size());
         var a = rows.getFirst();
         if (!staff && !Input.phone(c.phone()).equals(a.get("phone"))) throw new Input.Missing();
-        int id = (int) a.get("id");
+        int id = (int) a.get("appointment_id");
         if (cancel) {
             repo.change(
-                    "update appointments set status='cancelled' where clinic_id=? and id=?", id);
+                    "update appointments set status='cancelled' where clinic_id=? and"
+                        + " appointment_id=?",
+                    id);
             return new Receipt(
                     c.reference(),
                     ((java.sql.Timestamp) a.get("starts")).toLocalDateTime(),
@@ -178,17 +194,32 @@ class SchedulingService {
         var end = end((int) a.get("practitioner_id"), (int) a.get("service_id"), c.start(), id);
         // Moving by phone goes through the clinic's current approval policy again.
         String status = (String) a.get("status");
-        if (!staff && repo.number("select approval_required::int from clinics where id=?") == 1)
+        Object confirmedBy = a.get("confirmed_by");
+        if (!staff && repo.number(confirmation) == 1) {
             status = "pending";
-        repo.jdbc()
-                .update(
-                        "update appointments set starts=?,ends=?,status=? where clinic_id=? and"
-                            + " id=?",
-                        c.start(),
-                        end,
-                        status,
-                        repo.clinicId(),
-                        id);
+            confirmedBy = null;
+        }
+        // The old row stays as history ('rescheduled'); the new row points back to it and keeps
+        // the reference, so the patient still uses the same code.
+        repo.change(
+                "update appointments set status='rescheduled' where clinic_id=? and"
+                    + " appointment_id=?",
+                id);
+        repo.change(
+                """
+                insert into appointments(clinic_id,reference,patient_id,practitioner_id,service_id,
+                    starts_at,ends_at,status,confirmed_by,rescheduled_from_id)
+                values (?,?,?,?,?,?,?,?,?,?)
+                """,
+                c.reference(),
+                a.get("patient_id"),
+                a.get("practitioner_id"),
+                a.get("service_id"),
+                c.start(),
+                end,
+                status,
+                confirmedBy,
+                id);
         return new Receipt(c.reference(), c.start(), status);
     }
 }
