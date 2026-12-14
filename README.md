@@ -97,26 +97,16 @@ classDiagram
 
 ## 6. База данни
 
-Основните таблици са `clinics`, `patients`, `practitioners`, `services`, `service_practitioners`, `working_hours`, `appointments`, `calls`, `tasks` и `faq_items`.
+Във втората фаза на проекта е разработен релационен модел с 12 таблици в PostgreSQL.
 
-```mermaid
-erDiagram
-    CLINICS ||--o{ PATIENTS : registers
-    CLINICS ||--o{ PRACTITIONERS : employs
-    CLINICS ||--o{ SERVICES : offers
-    CLINICS ||--o{ APPOINTMENTS : manages
-    CLINICS ||--o{ CALLS : receives
-    CLINICS ||--o{ TASKS : manages
-    CLINICS ||--o{ FAQ_ITEMS : defines
-    PRACTITIONERS ||--o{ WORKING_HOURS : has
-    PRACTITIONERS ||--o{ SERVICE_PRACTITIONERS : provides
-    SERVICES ||--o{ SERVICE_PRACTITIONERS : maps
-    PATIENTS ||--o{ APPOINTMENTS : books
-    PRACTITIONERS ||--o{ APPOINTMENTS : attends
-    SERVICES ||--o{ APPOINTMENTS : specifies
-```
+[E/R диаграма](database/ERD.md) · [SQL схема](database/schema.sql) · [Таблици, връзки и правила](database/README.md)
 
-Ще се използват първични и външни ключове, ограничения за целостта на данните, индекси, транзакции и PostgreSQL exclusion constraint за предотвратяване на застъпващи се активни часове за един лекар. Данните на отделните клиники ще бъдат логически разделени чрез `clinic_id` и правила за достъп.
+- `clinics`, `employees` и `patients` описват клиниките, профилите на служителите и пациентите.
+- `practitioners`, `services` и `service_practitioners` определят кой лекар какви услуги извършва.
+- `working_hours`, `breaks` и `appointments` описват работното време, почивките и записаните часове.
+- `calls`, `tasks` и `faq_items` пазят историята на обажданията, задачите и отговорите на често задавани въпроси.
+
+Съставните външни ключове с `clinic_id` забраняват връзки между различни клиники. PostgreSQL ограничава достъпа до редовете на избраната клиника и чрез `EXCLUDE` предотвратява застъпване на активни часове за един лекар дори при едновременни заявки. При преместване новият час сочи към стария, за да се запази историята.
 
 ## 7. Примерен процес на записване
 
@@ -174,7 +164,10 @@ Nginx ще служи като входна точка за HTTP/HTTPS заяв�
 callnine/
 ├── backend/          # Java / Spring Boot
 ├── frontend/         # Next.js / React / TypeScript
-├── database/         # PostgreSQL / SQL migrations
+├── database/         # PostgreSQL и бъдещи миграции с Flyway
+│   ├── ERD.md        # Релационна диаграма
+│   ├── schema.sql    # Таблици, ограничения и индекси
+│   └── README.md     # Описание на модела и примери
 ├── infrastructure/   # Docker Compose / Nginx / VM setup
 ├── brand/            # Оригинално лого и дизайн токени
 ├── docs/             # Документация и диаграми
@@ -187,10 +180,11 @@ callnine/
 
 Преди учебния проект е разработен самостоятелен прототип на CallNine с Python/FastAPI, PostgreSQL/Supabase, Next.js и ElevenLabs. Той включва алгоритъм за свободни часове, API за резервации, демонстрационен календар, визуална идентичност и гласова интеграция, тествана с реални обаждания. Това е основа, а не завършена учебна реализация на Java.
 
-- Етап 1: архитектура, документация и модел на базата данни.
-- Етап 2: реализация и тестове на основната Java бизнес логика.
-- Етап 3: интеграция на уеб интерфейса и гласовия асистент с Java API.
-- Етап 4: контейнеризация, разполагане на виртуална машина и интеграционни тестове.
-- Етап 5: демонстрация на цялостен процес — от обаждане до визуализиране на резервацията в календара.
+1. Архитектура и начална документация.
+2. Релационна диаграма и схема на базата данни в PostgreSQL.
+3. Реализация и тестове на основната Java бизнес логика.
+4. Интеграция на уеб интерфейса и гласовия асистент с Java API.
+5. Контейнеризация, разполагане на виртуална машина и интеграционни тестове.
+6. Демонстрация на цялостен процес — от обаждане до визуализиране на резервацията в календара.
 
 За учебната демонстрация ще се използват фиктивни данни. API ключове, реални пациентски данни и записи от разговори няма да се публикуват в хранилището.
