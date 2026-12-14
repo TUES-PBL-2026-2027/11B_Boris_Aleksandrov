@@ -8,6 +8,8 @@
 
 Проектно базирано обучение • ТУЕС • 11. клас • 2026/2027
 
+**За защитата:** [ръководство с обяснения и въпроси](docs/exam-guide.md) за Java, базата, Docker, CI/CD, гласа и дизайна.
+
 ## Стартиране на учебната версия
 
 Необходими са Docker с Compose v2 и OpenSSL. В корена на проекта изпълнете:
@@ -39,7 +41,13 @@
 ./infrastructure/start.sh "$HOME/Documents/GitHub/callnine/.env"
 ```
 
-За собствен агент задайте `TOOLS_SHARED_SECRET`, `ELEVENLABS_WEBHOOK_SECRET` и `ELEVENLABS_AGENT_ID` в локалния `.env.school`. За реални входящи обаждания свържете агента и номера с публичния HTTPS адрес по [инструкциите за ElevenLabs](docs/voice.md). [Разполагане на Linux VM](docs/deployment.md)
+Гласовият агент „CallNine“ в ElevenLabs се свързва с Java API с една команда. Тя пуска публичен HTTPS тунел, качва българския промпт и инструментите и записва нужните секрети в `.env.school`. `off` връща агента към продукта Callnine. [Подробности за гласа](docs/voice.md)
+
+```sh
+./scripts/voice.sh on   ~/Documents/GitHub/callnine/.env
+./scripts/voice.sh test ~/Documents/GitHub/callnine/.env   # симулирано обаждане, което записва час
+./scripts/voice.sh off  ~/Documents/GitHub/callnine/.env
+``` [Разполагане на Linux VM](docs/deployment.md)
 
 ## SMS напомняния
 

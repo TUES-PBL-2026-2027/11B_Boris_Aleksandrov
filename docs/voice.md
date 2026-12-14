@@ -1,31 +1,68 @@
-# Voice assistant for the demo clinic
+# Гласов асистент (ElevenLabs)
 
-Start the app and give Nginx a public HTTPS address. Docker is enough for the local tests. A real inbound call needs an agent and a phone number in ElevenLabs.
+Пациентът звъни на номера на CallNine. ElevenLabs вдига, а агентът „CallNine“ говори на български. Когато трябват данни, агентът извиква инструменти. Всеки инструмент е HTTPS заявка към Java API на учебната версия.
 
-1. In ElevenLabs, create a demo agent and choose English as the language and an English voice. Paste the text below as the system prompt.
-2. For each row of the table, add a webhook tool with the given name and method. The URL is the app's HTTPS address plus the path from the table. For every tool, use a secret `Authorization` header with the value `Bearer <TOOLS_SHARED_SECRET>`. Store the whole header value as an ElevenLabs secret. [Setting up webhook tools](https://elevenlabs.io/docs/eleven-agents/customization/tools/webhook-tools)
-3. Connect a demo phone number to the agent for inbound calls. [Connecting a phone number](https://elevenlabs.io/docs/eleven-agents/phone-numbers/twilio-integration/native-integration/)
-4. For call history, turn on the `post_call_transcription` event. Set the URL to `/api/voice/post-call` with the public HTTPS address in front, and turn on HMAC signing. Pass the same secret to the Java API as `ELEVENLABS_WEBHOOK_SECRET` and the agent's ID as `ELEVENLABS_AGENT_ID`. Restart the app after changing these settings. [Setting up the post-call webhook](https://elevenlabs.io/docs/eleven-agents/workflows/post-call-webhooks)
+```mermaid
+sequenceDiagram
+    actor P as Пациент
+    participant E as ElevenLabs агент
+    participant T as Cloudflare тунел
+    participant J as Java API
+    participant D as PostgreSQL
+    P->>E: Обаждане
+    E->>T: GET /api/voice/catalog (Bearer секрет)
+    T->>J: localhost:8080
+    J->>D: SQL
+    E->>T: GET /api/voice/slots
+    E->>T: POST /api/voice/book
+    J->>D: Транзакция и заключване
+    J-->>E: reference + status
+    E-->>P: Кодът по две цифри
+    E->>T: След края: подписан post-call webhook
+```
 
-| Name | Method and path | Required parameters |
+## Включване с една команда
+
+Учебният стек трябва да работи (`./infrastructure/start.sh`). Нужни са `cloudflared` (`brew install cloudflared`), `jq`, `curl` и `openssl`. Подайте пътя до `.env` на проекта Callnine. Скриптът чете от него само `ELEVENLABS_API_KEY` и `ELEVENLABS_AGENT_ID`.
+
+```sh
+./scripts/voice.sh on   ~/Documents/GitHub/callnine/.env   # агентът и номерът работят с Java API
+./scripts/voice.sh test ~/Documents/GitHub/callnine/.env   # симулирано обаждане, което наистина записва час
+./scripts/voice.sh off  ~/Documents/GitHub/callnine/.env   # агентът се връща към продукта Callnine
+```
+
+`on` прави следното:
+
+1. Пуска безплатен Cloudflare quick tunnel. Той дава публичен HTTPS адрес към `localhost:8080`, който се сменя при всяко пускане.
+2. Записва секрета `Authorization: Bearer <TOOLS_SHARED_SECRET>` като ElevenLabs secret. Самият секрет е в `.env.school`.
+3. Създава шест инструмента от [voice/tools.json](../voice/tools.json) с адреса на тунела.
+4. Създава подписан post-call webhook за историята на обажданията, ако API ключът има право `webhooks_write`.
+5. Сменя промпта на агента с [voice/prompt.bg.md](../voice/prompt.bg.md), инструментите и webhook-а.
+6. Рестартира `api`, за да прочете новите секрети.
+
+При първото пускане оригиналният агент се запазва в `.voice-backup/live-agent.json`. Папката не влиза в git. `off` връща промпта, инструментите, първото изречение и webhook-а от този файл и изтрива създаденото от `on`.
+
+Докато е включено, всички обаждания към номера на Callnine идват в учебната версия. Лаптопът трябва да е включен, а тунелът да работи.
+
+## Инструменти
+
+| Име | Заявка | Параметри |
 | --- | --- | --- |
-| catalog | GET /api/voice/catalog | None. Returns today's date in Sofia, the doctors, the services, the links between them, the schedule and the FAQ answers. |
-| slots | GET /api/voice/slots | Query: practitioner and service are numeric IDs from catalog. day is a date, YYYY-MM-DD. The optional after (HH:mm) sets the earliest wanted time. Returns up to three times for the chosen day. |
-| book | POST /api/voice/book | JSON: practitioner and service are numbers. start is a time returned by slots. name and phone are text. |
-| move | POST /api/voice/move | JSON: reference is the ten-digit code as text, phone is the phone from the booking, start is the new local time in ISO format. |
-| cancel | POST /api/voice/cancel | JSON: reference and phone are text. |
-| callback | POST /api/voice/callback | JSON: phone and note are text. Creates a task for staff. |
+| catalog | GET /api/voice/catalog | Няма. Връща днешната дата, лекарите, услугите, връзките, работното време и въпросите. |
+| slots | GET /api/voice/slots | `practitioner`, `service`, `day` (YYYY-MM-DD), по желание `after` (HH:mm). До три часа. |
+| book | POST /api/voice/book | `practitioner`, `service`, `start` (от slots), `name`, `phone`. |
+| move | POST /api/voice/move | `reference`, `phone`, `start`. |
+| cancel | POST /api/voice/cancel | `reference`, `phone`. |
+| callback | POST /api/voice/callback | `phone`, `note`. Създава задача за служител. |
 
-First message: "Hello! I'm the AI voice assistant for the dental clinic. How can I help?"
+Без правилния Bearer секрет Java API връща 401. Преместване и отмяна изискват кода и телефона от записа.
 
-## System prompt
+## Проверено
 
-Speak briefly and in English. Use catalog for the clinic's name, the services, the doctors and the frequently asked questions. Handle administrative requests. For a question that needs a doctor or is not in the catalog, offer a callback. Record only a phone number and a short administrative topic.
+`scripts/voice.sh test` създава тест в ElevenLabs, в който изкуствен пациент звъни на агента. Инструментите не са симулирани, така че часът се записва в PostgreSQL. ElevenLabs оценява разговора. На 14.12.2026 тестът премина: агентът записа час със статус `confirmed`, прочете кода по две цифри и затвори с `end_call`.
 
-When booking, ask for the service, a suitable day and the doctor. Use slots and offer the times it returns. All dates and times are in Sofia time. If there is no free time, check the patient's next suitable day. Confirm the name and the phone number. Repeat the date and time and wait for agreement before book. On a conflict, offer a time from alternatives or check slots again.
+## Ако нещо не работи
 
-After a success, read the reference code in pairs of digits and offer to repeat it. On confirmed, confirm the appointment. On pending, explain that a staff member must approve the request. To move or cancel, ask for the code and the phone number from the booking, check what the patient wants and use move or cancel. Report success only after a successful response. If the code is lost or the connection fails, offer a callback. Promise a callback only once the task is created.
-
-## Test with a sample call
-
-Ask for a check-up next Monday. Pick an offered time and note the code. In the staff calendar, open the same date. On a second call, use the code and the same phone number to move the appointment. After the call ends, open "Calls". The app stores the time and the duration, and an event delivered twice is counted once.
+- `The public link did not answer`: стекът не работи или портът не е 8080. Вижте `.voice-backup/tunnel.log`.
+- `WARNING: no call history`: дайте на ElevenLabs API ключа правото `webhooks_write` и пуснете `on` отново.
+- Агентът казва, че няма връзка: тунелът е спрял. Пуснете `on` отново.
