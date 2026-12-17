@@ -1,13 +1,64 @@
+# secrets
 .env
 .env.*
 !.env.example
-backend/target/
-frontend/node_modules/
-frontend/.next/
-*.log
-.DS_Store
-frontend/.taste-skill/
-frontend/public/.taste-skill/
+*.pem
+*.key
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+dist/
+build/
+*.egg-info/
+
+# node
+node_modules/
+.next/
+out/
+.turbo/
+npm-debug.log*
 *.tsbuildinfo
-tests/node_modules/
-.voice-backup/
+
+# supabase local
+supabase/.branches/
+supabase/.temp/
+
+# call data must never be committed
+recordings/
+transcripts/
+*.wav
+*.mp3
+# The one public demo: Boris's own test call to the demo clinic, shown on the landing page.
+!frontend/public/audio/test-call.mp3
+
+# editors and OS
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# Sales data stays out of git
+demo/prospects/*.yaml
+!demo/prospects/_template.yaml
+sales/pipeline.local.csv
+
+# next.js generated types
+next-env.d.ts
+apps/*/AGENTS.md
+
+# graphify knowledge graph (derived, local)
+graphify-out/
+
+/prototype/
+/infra.env
+/target/
+backend/target/

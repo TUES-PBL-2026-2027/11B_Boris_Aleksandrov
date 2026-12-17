@@ -1,0 +1,85 @@
+@import "tailwindcss";
+@import "../../brand/tokens.css";
+
+/* Sofia Sans covers Bulgarian on devices without Apple's San Francisco. */
+@font-face { font-family: "Sofia Sans"; src: url(/fonts/sofia-sans-latin.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F; }
+@font-face { font-family: "Sofia Sans"; src: url(/fonts/sofia-sans-cyrillic.woff2) format("woff2"); font-weight: 100 900; font-display: swap; unicode-range: U+0400-045F; }
+
+/* Apple neutrals replace the pink-tinted brand neutrals across the app. */
+:root {
+  --cn-ink: #1d1d1f;
+  --cn-paper: #f5f5f7;
+  --cn-muted: #6e6e73;
+  --cn-line: #e5e5ea;
+}
+
+/* Expose brand tokens to Tailwind utilities. Never hard-code hex values.
+   Surfaces follow Apple neutrals; raspberry and wine stay the brand accents. */
+@theme inline {
+  --color-raspberry: var(--cn-raspberry);
+  --color-raspberry-bright: var(--cn-raspberry-bright);
+  --color-raspberry-tint: color-mix(in oklab, var(--cn-raspberry) 8%, white);
+  --color-wine: var(--cn-wine);
+  --color-ink: var(--cn-ink);
+  --color-paper: var(--cn-paper);
+  --color-muted: var(--cn-muted);
+  --color-line: var(--cn-line);
+  /* San Francisco on Apple devices, Sofia Sans elsewhere. --font-jakarta stays for the wordmark. */
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Sofia Sans", system-ui, sans-serif;
+  --radius-brand: 14px;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    background: var(--cn-paper);
+    color: var(--cn-ink);
+    font-family: var(--font-sans);
+    font-weight: 400;
+    letter-spacing: -0.011em;
+    caret-color: var(--cn-raspberry);
+  }
+
+  h1,
+  h2,
+  h3 {
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  ::selection {
+    background: color-mix(in oklab, var(--cn-raspberry) 22%, var(--cn-paper));
+    color: var(--cn-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--cn-raspberry);
+    outline-offset: 2px;
+  }
+
+  a {
+    text-underline-offset: 0.2em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

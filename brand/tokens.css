@@ -1,0 +1,15 @@
+/* CallNine brand tokens. Import once; use the variables everywhere. */
+:root {
+  --cn-raspberry: #E0245E;        /* primary: logo mark, primary buttons, links on light */
+  --cn-raspberry-bright: #FF5C8D; /* the mark and accents on dark backgrounds */
+  --cn-wine: #8A1F45;             /* secondary: headers, hover and pressed states */
+  --cn-ink: #2A0A16;              /* text and dark backgrounds (use instead of black) */
+  --cn-paper: #FBF6F7;            /* page background */
+  --cn-white: #FFFFFF;
+  --cn-muted: #5A3F48;            /* secondary text on paper */
+  --cn-line: #EADDE1;             /* borders and dividers */
+
+  --cn-font: "Plus Jakarta Sans", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --cn-radius: 12px;
+  --cn-radius-icon: 22.7%;        /* app-icon corner radius as a share of its width */
+}

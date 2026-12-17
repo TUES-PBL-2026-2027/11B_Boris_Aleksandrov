@@ -1,0 +1,87 @@
+/* Motion for the demo calendar only. One authored moment: a new booking
+   arriving. Everything else is still. */
+
+@keyframes cn-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.94);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+@keyframes cn-ring {
+  0% {
+    box-shadow:
+      0 6px 16px -6px color-mix(in oklab, var(--cn-raspberry) 60%, transparent),
+      0 0 0 0 color-mix(in oklab, var(--cn-raspberry) 55%, transparent);
+  }
+  100% {
+    box-shadow:
+      0 6px 16px -6px color-mix(in oklab, var(--cn-raspberry) 60%, transparent),
+      0 0 0 16px color-mix(in oklab, var(--cn-raspberry) 0%, transparent);
+  }
+}
+
+@keyframes cn-reveal {
+  from {
+    clip-path: inset(0 100% 0 0 round var(--cn-radius));
+  }
+  to {
+    clip-path: inset(0 0 0 0 round var(--cn-radius));
+  }
+}
+
+@keyframes cn-live {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.cn-new {
+  box-shadow: 0 6px 16px -6px color-mix(in oklab, var(--cn-raspberry) 60%, transparent);
+  animation:
+    cn-arrive 520ms cubic-bezier(0.16, 1, 0.3, 1) both,
+    cn-ring 1100ms cubic-bezier(0.16, 1, 0.3, 1) 400ms 3;
+}
+
+.cn-strip-in {
+  animation: cn-reveal 600ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.cn-live-dot {
+  animation: cn-live 2.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cn-new {
+    animation: cn-arrive-fade 200ms linear both;
+  }
+  .cn-strip-in,
+  .cn-live-dot {
+    animation: none;
+  }
+  @keyframes cn-arrive-fade {
+    from {
+      opacity: 0;
+    }
+  }
+}
+
+.cn-demo ::selection {
+  background: color-mix(in oklab, var(--cn-raspberry) 22%, transparent);
+  color: var(--cn-ink);
+}
+
+.cn-demo .cn-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: var(--cn-line) transparent;
+}

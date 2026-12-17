@@ -1,0 +1,46 @@
+name: CallNine
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    env:
+      CN_PORT: 18089
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Build and start the four containers
+        run: ./infrastructure/start.sh
+
+      - name: Check the dashboard and booking API
+        run: |
+          curl -fsS http://127.0.0.1:18089/ | grep "CallNine" > /dev/null
+          curl -fsS http://127.0.0.1:18089/staff | grep "password" > /dev/null
+          node --env-file=infra.env backend/smoke.mjs
+
+      - name: Bundle tested images for a manual release
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        run: |
+          docker save callnine-school-backend callnine-school-frontend postgres:17-alpine nginx:alpine | gzip > images.tar.gz
+          tar -cf callnine.tar images.tar.gz infrastructure database/demo.sql README.md
+
+      - name: Attach the download to this run
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+        uses: actions/upload-artifact@v4
+        with:
+          name: callnine-linux-amd64
+          path: callnine.tar
+          compression-level: 0
+          retention-days: 14
