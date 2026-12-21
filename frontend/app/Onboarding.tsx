@@ -95,7 +95,7 @@ export default function Onboarding({
           <button
             disabled={!ready}
             onClick={async () => {
-              if (await mutate("clinic", { name: c.clinic.name, onboarded: true })) done();
+              if (await mutate("clinic", { name, onboarded: true })) done();
             }}
           >
             Към таблото
