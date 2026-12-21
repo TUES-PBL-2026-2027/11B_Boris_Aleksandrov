@@ -21,6 +21,12 @@ class Input {
         return phone;
     }
 
+    static String email(String value) {
+        String email = text(value, 254);
+        if (!email.matches("[^@\\s]+@[^@\\s]+[.][^@\\s]+")) throw new IllegalArgumentException();
+        return email;
+    }
+
     static void found(int count) {
         if (count == 0) throw new Missing();
     }
@@ -43,5 +49,11 @@ class Errors {
     @ExceptionHandler(DataIntegrityViolationException.class)
     ResponseEntity<?> conflict() {
         return ResponseEntity.status(409).body(Map.of("error", "This conflicts with an existing record."));
+    }
+
+    @ExceptionHandler(SchedulingService.Taken.class)
+    ResponseEntity<?> taken(SchedulingService.Taken e) {
+        return ResponseEntity.status(409)
+                .body(Map.of("error", "This time is no longer free.", "alternatives", e.alternatives));
     }
 }

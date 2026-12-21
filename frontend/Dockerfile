@@ -1,15 +1,19 @@
 FROM node:24-alpine AS build
-WORKDIR /app
+# The landing page imports ../brand and ../locales, so they sit next to frontend/.
+WORKDIR /src/frontend
 COPY frontend/package*.json ./
 RUN npm ci
 COPY frontend/ .
+COPY brand/ /src/brand/
+COPY locales/ /src/locales/
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 FROM node:24-alpine
 WORKDIR /app
 ENV NODE_ENV=production HOSTNAME=0.0.0.0
-COPY --from=build /app/.next/standalone ./
-COPY --from=build /app/.next/static ./.next/static
-COPY --from=build /app/public ./public
+# The tracing root is the repo root, so standalone nests the server under frontend/.
+COPY --from=build /src/frontend/.next/standalone ./
+COPY --from=build /src/frontend/.next/static ./frontend/.next/static
+COPY --from=build /src/frontend/public ./frontend/public
 USER node
-CMD ["node","server.js"]
+CMD ["node","frontend/server.js"]

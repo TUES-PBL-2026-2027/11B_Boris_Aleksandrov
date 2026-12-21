@@ -1,4 +1,5 @@
-// Drives the staff app in a real browser: setup wizard, dashboard, booking, week view, cancel.
+// Drives the staff app in a real browser: setup wizard, mission control, booking, week view,
+// confirm, patient search, command palette and cancel.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
@@ -17,55 +18,109 @@ try {
     await noScroll();
     await page.goto(base + "/staff");
     if (process.env.STAFF_USER)
-      await page.getByLabel("Email").fill(process.env.STAFF_USER);
-    await page.getByLabel("Password").fill(process.env.STAFF_PASSWORD);
-    await page.getByRole("button", { name: "Sign in" }).click();
+      await page.getByLabel("Имейл").fill(process.env.STAFF_USER);
+    await page.getByLabel("Парола").fill(process.env.STAFF_PASSWORD);
+    await page.getByRole("button", { name: "Вход" }).click();
+
+    const nav = (name) => page.locator(".side").getByRole("button", { name, exact: true }).click();
+    const newVisit = () => page.locator(".top").getByRole("button", { name: "Нов час", exact: true }).click();
+    const mission = page.locator(".mission h1");
 
     // Start from the wizard every time, so the test does not depend on earlier runs.
-    await page.getByRole("button", { name: "Settings", exact: true }).click();
-    await page.getByRole("button", { name: "Run setup again" }).click();
-    await page.getByRole("heading", { name: "Clinic setup" }).waitFor();
-    await page.getByLabel("Clinic name").fill("Smile Dental");
+    const setup = page.getByRole("heading", { name: "Настройка на клиниката" });
+    await page.locator(".content h1").first().waitFor();
+    if (!(await setup.isVisible())) {
+      await nav("Управление");
+      await page.getByRole("button", { name: "Стартирай настройката отново" }).click();
+    }
+    await setup.waitFor();
+    await page.getByLabel("Име на клиниката").fill("Smile Dental");
+    // Bookings wait for a person, so the „Непотвърдени“ widget has work to do.
+    // The switch shows the saved setting, so it flips only after the server answers.
+    const approval = page.getByRole("switch", { name: /чакат потвърждение/ });
+    if (!(await approval.isChecked())) await approval.click();
+    await page.waitForFunction(() => document.querySelector('[role="switch"]')?.checked);
     // Wait for each step to show, so a click never lands on the step that is still saving.
-    for (const next of ["Doctors", "Services", "Done"]) {
-      await page.getByRole("button", { name: "Next" }).first().click();
+    for (const next of ["Лекари", "Услуги", "Готово"]) {
+      await page.getByRole("button", { name: "Напред" }).first().click();
       await page.locator('[aria-current="step"]', { hasText: next }).waitFor();
     }
-    await page.getByRole("button", { name: "Go to dashboard" }).click();
-    await page.getByRole("heading", { name: "Dashboard" }).waitFor();
+    await page.getByRole("button", { name: "Към таблото" }).click();
+    // Mission control: greeting, the numbers and the widgets.
+    await mission.waitFor();
+    await page.getByRole("heading", { name: "Непотвърдени" }).waitFor();
+    await page.getByRole("heading", { name: "Свободни места днес" }).waitFor();
     await page.getByText("Smile Dental").first().waitFor();
+    // A refresh keeps the staff member signed in.
+    await page.reload();
+    await mission.waitFor();
     await noScroll();
 
-    // Book on a Monday three weeks out, clear of the API flow test's bookings.
+    // Esc closes the booking dialog.
+    await newVisit();
+    await page.locator("dialog[open]").waitFor();
+    await page.keyboard.press("Escape");
+    await page.locator("dialog[open]").waitFor({ state: "detached" });
+
+    // Book a Tuesday (desktop) or Wednesday (phone) 8–14 days out: inside the dashboard's
+    // 31-day window and clear of the API flow test's Monday.
     const d = new Date();
-    d.setUTCDate(d.getUTCDate() + 21 + viewport.width % 7);
-    while (d.getUTCDay() !== 1) d.setUTCDate(d.getUTCDate() + 1);
+    d.setUTCDate(d.getUTCDate() + 8);
+    while (d.getUTCDay() !== (viewport.width > 700 ? 2 : 3)) d.setUTCDate(d.getUTCDate() + 1);
     const day = d.toISOString().slice(0, 10);
     // Patients are matched by phone, so each run books a new number.
     const phone = "0888" + String(Date.now()).slice(-6);
     const patient = "Browser Patient " + phone;
-    await page.getByRole("button", { name: "Calendar", exact: true }).click();
-    await page.getByLabel("Schedule date").fill(day);
-    await page.getByRole("button", { name: "+ New appointment" }).click();
-    await page.waitForFunction((day) => document.querySelector('[name="slot"]')?.value.startsWith(day), day);
-    await page.getByLabel("Patient name").fill(patient);
-    await page.getByLabel("Phone").fill(phone);
-    await page.getByRole("button", { name: "Book appointment" }).click();
-    await page.getByText(patient).waitFor();
-
-    await page.getByRole("button", { name: "Week", exact: true }).click();
-    await page.locator(".week").getByText(patient).waitFor();
+    await newVisit();
+    await page.getByLabel("Дата", { exact: true }).fill(day);
+    await page.locator(".timeChip").first().click();
+    await page.getByLabel("Име на пациента").fill(patient);
+    await page.getByLabel("Телефон", { exact: true }).fill(phone);
+    await page.getByRole("button", { name: "Запази часа" }).click();
+    // After booking, the calendar opens on that day.
+    await page.locator(".grid").getByText(patient).waitFor();
     await noScroll();
-    await page.getByRole("button", { name: "Day", exact: true }).click();
-    await page.getByRole("button", { name: "Cancel appointment for " + patient }).click();
-    await page.locator(".status.cancelled").first().waitFor();
+    await page.getByRole("button", { name: "Седмица", exact: true }).click();
+    await page.locator(".grid.week").getByText(patient).waitFor();
+    await noScroll();
 
-    await page.getByRole("button", { name: "Sign out" }).click();
-    await page.getByRole("heading", { name: "Staff sign-in" }).waitFor();
+    // One click in „Непотвърдени“ confirms the visit.
+    await nav("Днес");
+    const confirm = page.getByRole("button", { name: "Потвърди часа на " + patient });
+    await confirm.click();
+    await confirm.waitFor({ state: "detached" });
+
+    // Patient search finds the new patient; the profile lists the visit as upcoming.
+    await nav("Пациенти");
+    await page.getByLabel("Търсене на пациент").fill(phone.slice(-6));
+    await page.getByRole("button", { name: new RegExp(patient) }).click();
+    const profile = page.locator("dialog[open]");
+    await profile.getByRole("heading", { name: patient }).waitFor();
+    await profile.getByText("Потвърден").first().waitFor();
+    await noScroll();
+    await page.keyboard.press("Escape");
+    await profile.waitFor({ state: "detached" });
+
+    // Ctrl+K opens the command palette, which searches patients too.
+    await page.keyboard.press("Control+k");
+    await page.getByRole("combobox").fill(patient);
+    await page.getByRole("option", { name: new RegExp(patient) }).waitFor();
+    await page.keyboard.press("Escape");
+    await page.locator("dialog[open]").waitFor({ state: "detached" });
+
+    await nav("Календар");
+    await page.getByRole("button", { name: "Ден", exact: true }).click();
+    await page.locator(".grid.day").getByRole("button", { name: new RegExp(patient) }).click();
+    await page.getByRole("button", { name: "Отмени часа" }).click();
+    await page.getByRole("button", { name: "Да, отмени" }).click();
+    await page.locator(".grid").getByText(patient).waitFor({ state: "detached" });
+
+    await page.getByRole("button", { name: "Изход" }).click();
+    await page.getByRole("heading", { name: "Вход за персонала" }).waitFor();
     await page.close();
   }
   assert.deepEqual(errors, []);
-  console.log("Passed browser setup, dashboard, booking, week view and cancel on desktop and phone.");
+  console.log("Passed browser setup, mission control, booking, week view, confirm, patient search, palette and cancel on desktop and phone.");
 } catch (e) {
   // CI uploads this screenshot when the job fails.
   for (const p of browser.contexts().flatMap((c) => c.pages()))

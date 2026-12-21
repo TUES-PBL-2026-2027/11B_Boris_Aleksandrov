@@ -27,9 +27,10 @@ async function ok(path, data, auth = staff, method) {
   return result.body;
 }
 const landing = await fetch(base);
-assert.match(await landing.text(), /AI phone receptionist for dental clinics/);
+assert.match(await landing.text(), /Гласов асистент за дентални клиники/);
 const page = await fetch(base + "/staff");
-assert.match(await page.text(), /Staff sign-in/);
+// The form itself is drawn in the browser after the saved sign-in is checked (see browser.mjs).
+assert.equal(page.status, 200);
 assert.equal((await request("staff/activity", undefined, voice)).status, 401);
 assert.equal((await request("voice/catalog")).status, 401);
 assert.equal(
@@ -163,6 +164,66 @@ assert.equal(
     .status,
   "completed",
 );
+// The public demo form needs no login, rejects a bad email and saves a valid request as a task.
+assert.equal((await request("demo", { name: "Ана", clinic: "Тест", email: "bad" })).status, 400);
+assert.equal((await request("demo", { name: "Ана", clinic: "Тест", email: "ana@example.test" })).status, 201);
+activity = await ok("staff/activity");
+assert.ok(activity.tasks.some((t) => !t.done));
+// Public self-booking: no login, no patient data, same scheduling rules as the voice route.
+const pub = await ok("public/catalog", undefined, {});
+assert.ok(pub.clinic.name && pub.services.length && pub.doctors.length && pub.links.length);
+assert.ok(!/phone|patient|reference/i.test(JSON.stringify(pub)));
+const later = new Date(day + "T12:00:00Z");
+later.setUTCDate(later.getUTCDate() + 14);
+const pday = later.toISOString().slice(0, 10);
+const pquery = `service=${service}&practitioner=${practitioner}&day=${pday}`;
+const pslots = await ok("public/slots?" + pquery, undefined, {});
+assert.ok(pslots.length > 0);
+assert.equal((await request("public/slots?service=" + service + "&day=2000-01-01", undefined, {})).status, 400);
+const visitor = { service, practitioner, start: pslots[0], name: "Мария Петрова", phone: "0888 555 123" };
+const bad = await request("public/book", { ...visitor, phone: "123" }, {});
+assert.equal(bad.status, 400);
+const made = await request("public/book", visitor, {});
+assert.equal(made.status, 201);
+assert.match(made.body.reference, /^[0-9]{10}$/);
+assert.ok(["confirmed", "pending"].includes(made.body.status));
+const again = await request("public/book", { ...visitor, name: "Друг Пациент" }, {});
+assert.equal(again.status, 409);
+assert.ok(Array.isArray(again.body.alternatives));
+assert.equal((await request("public/book", { ...visitor, start: "2000-01-01T10:00:00" }, {})).status, 400);
 console.log(
-  "Passed staff, voice, concurrent booking, scheduling, callback and signed webhook checks.",
+  "Passed staff, voice, concurrent booking, scheduling, callback, signed webhook, demo form and public booking checks.",
 );
+// Public "my visit": code + phone, no login. Wrong phone and unknown code look the same (404).
+const mine = (await request("public/slots?" + pquery, undefined, {})).body;
+const code = made.body.reference;
+const key = { reference: code, phone: "0888 555 123" };
+const seen = await request("public/visit", key, {});
+assert.equal(seen.status, 200);
+assert.equal(seen.body.reference, code);
+assert.equal(seen.body.start, made.body.start.slice(0, 19));
+assert.ok(seen.body.doctor && seen.body.service && seen.body.minutes && seen.body.clinic);
+assert.ok(!JSON.stringify(seen.body).includes("555"));
+const wrongPhone = await request("public/visit", { ...key, phone: "0888 555 124" }, {});
+const wrongCode = await request("public/visit", { reference: "1000000000", phone: key.phone }, {});
+assert.equal(wrongPhone.status, 404);
+assert.deepEqual(wrongPhone.body, wrongCode.body);
+assert.equal(wrongCode.status, 404);
+assert.equal((await request("public/visit", { reference: "12", phone: key.phone }, {})).status, 400);
+assert.equal((await request("public/move", { ...key, phone: "0888 555 124", start: mine.at(-1) }, {})).status, 404);
+assert.equal((await request("public/move", key, {})).status, 400);
+// Move keeps the code and changes the time; the old time is free again.
+const target = mine.at(-1);
+const shifted = await request("public/move", { ...key, start: target }, {});
+assert.equal(shifted.status, 200);
+assert.equal(shifted.body.reference, code);
+assert.equal((await request("public/visit", key, {})).body.start, target);
+assert.ok((await request("public/slots?" + pquery, undefined, {})).body.includes(made.body.start.slice(0, 19)));
+assert.equal((await request("public/cancel", { ...key, phone: "0888 555 124" }, {})).status, 404);
+const gone = await request("public/cancel", key, {});
+assert.equal(gone.status, 200);
+assert.equal(gone.body.status, "cancelled");
+assert.equal((await request("public/cancel", key, {})).status, 404);
+assert.equal((await request("public/visit", key, {})).status, 404);
+assert.equal((await request("public/move", { ...key, start: target }, {})).status, 404);
+console.log("Passed public visit lookup, move and cancel checks.");

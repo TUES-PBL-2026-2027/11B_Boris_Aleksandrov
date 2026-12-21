@@ -9,7 +9,8 @@ function clock(seconds: number) {
 
 const barCount = 28;
 
-export function Hero() {
+// Test-call player: real recording, live meter and a transcript that follows the audio.
+export function CallPlayer() {
   const audio = useRef<HTMLAudioElement>(null);
   const bars = useRef<HTMLDivElement>(null);
   const meter = useRef<{ context: AudioContext; analyser: AnalyserNode } | null>(null);
@@ -70,27 +71,18 @@ export function Hero() {
     }
   }
 
-  function toggleAudio(scroll: boolean) {
+  function toggleAudio() {
     const player = audio.current!;
     if (playing) return player.pause();
     void playFrom(player.ended ? 0 : player.currentTime);
-    if (scroll) document.getElementById("call")?.scrollIntoView({ block: "center" });
   }
 
-  return <>
-    <section className="intro">
-      <h1>Гласов асистент за дентални клиники</h1>
-      <p>В 21:40 пациент звъни за преглед. CallNine отговаря на български, предлага свободни часове и записва избрания. В 8:00 екипът ви вече го вижда в календара.</p>
-      <div className="actions">
-        <a className="primary" href="#contact">Заявете демо</a>
-        <button className="link" onClick={() => toggleAudio(true)}>{playing ? "Пауза" : "Чуйте разговор"}</button>
-      </div>
-    </section>
-
-    <section id="call" className={playing ? "device playing" : "device"} aria-label="Тестово обаждане">
+  return (
+    <div className={playing ? "device playing" : "device"}>
       <div className="device-call">
         <div className="call-top">
-          <span className="live">{playing ? "На линия" : "Тестово обаждане"}</span>
+          <span className="call-avatar" aria-hidden="true">Н</span>
+          <span className="call-who"><b>Нина · Демо Дентал</b><span className="live">{playing ? "На линия" : "Тестово обаждане"}</span></span>
           <time>{clock(seconds)}</time>
         </div>
         <div className="meter" ref={bars} aria-hidden="true">
@@ -101,7 +93,7 @@ export function Hero() {
           <p key={line.t}>{line.text}</p>
         </div>
         <div className="controls">
-          <button className="play" onClick={() => toggleAudio(false)} aria-label={playing ? "Пауза" : "Пусни записа"}>
+          <button className="play" onClick={toggleAudio} aria-label={playing ? "Пауза" : "Пусни записа"}>
             <svg viewBox="0 0 24 24" aria-hidden="true">
               {playing ? <path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /> : <path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2Z" />}
             </svg>
@@ -144,45 +136,6 @@ export function Hero() {
           </button>)}
         </div>
       </details>
-    </section>
-  </>;
-}
-
-const appointments = [
-  {name:"Георги Василев", doctor:"Иванова", service:"Преглед", day:23, time:"09:30"},
-  {name:"Елица Николова", doctor:"Петров", service:"Почистване", day:24, time:"11:00"},
-  {name:"Иван Попов", doctor:"Иванова", service:"Преглед", day:23, time:"12:30"},
-  {name:"София Костова", doctor:"Петров", service:"Преглед", day:25, time:"14:30"},
-  {name:"Петър Стоянов", doctor:"Иванова", service:"Почистване", day:26, time:"15:00"},
-  {name:"Виктория Ангелова", doctor:"Иванова", service:"Преглед", day:27, time:"10:15"},
-];
-
-export function CalendarPreview() {
-  const [day, setDay] = useState(23);
-  const visits = appointments.filter(item => item.day === day);
-  return <div className="preview">
-    <div className="preview-list">
-      <h3>Записани часове</h3>
-      {appointments.map(item => <button key={item.name} aria-pressed={day === item.day}
-        onClick={() => setDay(item.day)}>
-        <span><b>{item.name}</b>{item.service} · д-р {item.doctor}</span>
-        <time>{item.day}.11 · {item.time}</time>
-      </button>)}
     </div>
-    <div className="month">
-      <h3>Ноември 2026</h3>
-      <div className="days">
-        {["Пн","Вт","Ср","Чт","Пт","Сб","Нд"].map(label => <b key={label}>{label}</b>)}
-        {Array.from({length: 30}, (_, i) => i + 1).map(date => (
-          <button key={date} aria-label={date + " ноември"} aria-pressed={day === date}
-            className={appointments.some(item => item.day === date) ? "has-visits" : ""}
-            onClick={() => setDay(date)}>{date}</button>
-        ))}
-      </div>
-      <div key={day} className="selected-day" aria-live="polite">
-        {visits.length === 0 && <p>Няма записани часове за {day} ноември.</p>}
-        {visits.map(visit => <p key={visit.name}><b>{visit.time}</b> {visit.service} · {visit.name}</p>)}
-      </div>
-    </div>
-  </div>;
+  );
 }

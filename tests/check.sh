@@ -16,7 +16,7 @@ fi
 compose up -d --force-recreate --wait db api gateway
 compose exec -T db psql -v ON_ERROR_STOP=1 -U callnine -d callnine_school -c \
   "DO \$\$ BEGIN IF (SELECT count(*) FROM calls) <> 1 THEN RAISE EXCEPTION 'Missing call after restart'; END IF;
-   IF (SELECT count(*) FROM appointments WHERE status = 'rescheduled') <> 1 THEN RAISE EXCEPTION 'Move left no history'; END IF; END \$\$;"
+   IF (SELECT count(*) FROM appointments WHERE status = 'rescheduled') < 2 THEN RAISE EXCEPTION 'Move left no history'; END IF; END \$\$;"
 # Row-level security: the app role sees nothing until it says which clinic it works for.
 [ "$(compose exec -T db psql -tA -U callnine_app -d callnine_school -c 'SELECT count(*) FROM appointments')" = 0 ]
 [ "$(compose exec -T db psql -tA -U callnine_app -d callnine_school -c "SET app.clinic_id = '1'; SELECT count(*) FROM appointments" | tail -1)" -gt 0 ]

@@ -10,27 +10,51 @@ import java.util.*;
 @RequestMapping("/api/staff")
 class StaffController {
     private final ClinicRepository repo;
+    private final SchedulingService schedule;
 
-    StaffController(ClinicRepository repo) {
+    StaffController(ClinicRepository repo, SchedulingService schedule) {
         this.repo = repo;
+        this.schedule = schedule;
     }
+
+    // One row per visit, as the calendar, the dashboard and the patient profile show it.
+    // by_phone: the voice assistant booked it; reminded: the SMS reminder has gone out.
+    private static final String VISITS =
+            """
+            select a.reference,to_char(a.starts_at,'YYYY-MM-DD') as date,
+                   to_char(a.starts_at,'HH24:MI') as start,to_char(a.ends_at,'HH24:MI') as finish,
+                   a.status,p.patient_id,p.full_name as patient,p.phone,d.full_name as doctor,
+                   s.name as service,a.reminded_at is not null as reminded,
+                   exists (select 1 from calls c where c.clinic_id=a.clinic_id
+                           and c.appointment_id=a.appointment_id) as by_phone
+            from appointments a
+            join patients p on p.clinic_id=a.clinic_id and p.patient_id=a.patient_id
+            join practitioners d on d.clinic_id=a.clinic_id and d.practitioner_id=a.practitioner_id
+            join services s on s.clinic_id=a.clinic_id and s.service_id=a.service_id
+            where a.clinic_id=? and a.status<>'rescheduled'
+            """;
+
+    // A call with who rang (if known) and what came of it: a booking or a callback task.
+    private static final String CALLS =
+            """
+            select c.call_id as id,c.started_at as received_at,c.summary,
+                   extract(epoch from c.ended_at-c.started_at)::int as seconds,
+                   c.caller_phone as phone,p.patient_id,p.full_name as patient,
+                   c.appointment_id is not null as booked,
+                   exists (select 1 from tasks t where t.clinic_id=c.clinic_id
+                           and t.call_id=c.call_id) as callback
+            from calls c
+            left join patients p on p.clinic_id=c.clinic_id and p.patient_id=c.caller_patient_id
+            where c.clinic_id=?
+            """;
 
     @GetMapping("/day")
     List<Map<String, Object>> day(
             @RequestParam LocalDate day, @RequestParam(defaultValue = "1") int days) {
         if (days < 1 || days > 31) throw new IllegalArgumentException();
         return repo.rows(
-                """
-                select a.reference,to_char(a.starts_at,'YYYY-MM-DD') as date,
-                       to_char(a.starts_at,'HH24:MI') as start,to_char(a.ends_at,'HH24:MI') as finish,
-                       a.status,p.full_name as patient,p.phone,d.full_name as doctor,s.name as service
-                from appointments a
-                join patients p on p.clinic_id=a.clinic_id and p.patient_id=a.patient_id
-                join practitioners d on d.clinic_id=a.clinic_id and d.practitioner_id=a.practitioner_id
-                join services s on s.clinic_id=a.clinic_id and s.service_id=a.service_id
-                where a.clinic_id=? and a.starts_at>=? and a.starts_at<? and a.status<>'rescheduled'
-                order by a.starts_at,d.full_name
-                """,
+                VISITS
+                        + " and a.starts_at>=? and a.starts_at<? order by a.starts_at,d.full_name",
                 day.atStartOfDay(),
                 day.plusDays(days).atStartOfDay());
     }
@@ -39,17 +63,12 @@ class StaffController {
     Map<String, Object> activity() {
         return Map.of(
                 "calls",
-                repo.rows(
-                        """
-                        select call_id as id,started_at as received_at,summary,
-                               extract(epoch from ended_at-started_at)::int as seconds
-                        from calls where clinic_id=? order by started_at desc limit 100
-                        """),
+                repo.rows(CALLS + " order by c.started_at desc limit 100"),
                 "tasks",
                 repo.rows(
                         """
                         select task_id as id,description as note,callback_phone as phone,
-                               completed_at is not null as done
+                               completed_at is not null as done,kind,created_at
                         from tasks where clinic_id=? order by done,task_id desc
                         """),
                 "patients",
@@ -65,6 +84,57 @@ class StaffController {
                         "select count(*) from appointments where clinic_id=? and status='pending'"),
                 "callCount",
                 repo.number("select count(*) from calls where clinic_id=?"));
+    }
+
+    // Patient profile: contact, every visit (newest first) and the calls from their number.
+    @GetMapping("/patients/{id}")
+    Map<String, Object> patient(@PathVariable int id) {
+        var found =
+                repo.rows(
+                        "select patient_id as id,full_name as name,phone from patients where"
+                            + " clinic_id=? and patient_id=?",
+                        id);
+        Input.found(found.size());
+        return Map.of(
+                "patient", found.getFirst(),
+                "visits",
+                        repo.rows(
+                                VISITS + " and a.patient_id=? order by a.starts_at desc limit 200",
+                                id),
+                "calls",
+                        repo.rows(
+                                CALLS
+                                        + " and (c.caller_patient_id=? or c.caller_phone=?)"
+                                        + " order by c.started_at desc limit 50",
+                                id,
+                                found.getFirst().get("phone")));
+    }
+
+    // Free time left on one day: per doctor, every start time for their shortest service.
+    // The same rules as booking (hours, breaks, visits, past times), so a slot shown here books.
+    @GetMapping("/free")
+    List<Map<String, Object>> free(@RequestParam LocalDate day) {
+        List<Map<String, Object>> out = new ArrayList<>();
+        for (var row :
+                repo.rows(
+                        """
+                        select distinct on (d.practitioner_id) d.practitioner_id,d.full_name as doctor,
+                               s.service_id,s.duration_minutes as minutes
+                        from practitioners d
+                        join service_practitioners l on l.clinic_id=d.clinic_id
+                             and l.practitioner_id=d.practitioner_id
+                        join services s on s.clinic_id=l.clinic_id and s.service_id=l.service_id
+                        where d.clinic_id=? order by d.practitioner_id,s.duration_minutes,s.service_id
+                        """)) {
+            int doctor = ((Number) row.get("practitioner_id")).intValue();
+            int service = ((Number) row.get("service_id")).intValue();
+            var slots = schedule.slots(doctor, service, day, 0);
+            if (slots.isEmpty()) continue;
+            var entry = new LinkedHashMap<>(row);
+            entry.put("slots", slots);
+            out.add(entry);
+        }
+        return out;
     }
 
     // AccessFilter puts the signed-in employee's id on the request.

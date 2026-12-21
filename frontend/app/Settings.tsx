@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { Activity, Catalog, Mutate, weekdays } from "./data";
+import { CSSProperties, useState } from "react";
+import { Activity, Catalog, colorOf, Hours, Mutate, weekdays } from "./data";
+import { Empty, Icon } from "./staff/ui";
 
 type Kind = "doctors" | "services" | "patients" | "faq";
 type Entry = {
@@ -11,11 +12,17 @@ type Entry = {
   answer?: string;
 };
 const names = {
-  doctors: "Doctors",
-  services: "Services",
-  patients: "Patients",
-  faq: "Questions and answers",
-};
+  doctors: ["Лекари", "Добави лекар", "Все още няма лекари."],
+  services: ["Услуги", "Добави услуга", "Все още няма услуги."],
+  patients: ["Пациенти", "Добави пациент", "Все още няма пациенти."],
+  faq: [
+    "Въпроси и отговори",
+    "Добави въпрос",
+    "Асистентът ще отговаря на тези въпроси по телефона.",
+  ],
+} as const;
+
+// One editable list: each row turns into a small form in place.
 export function Records({
   kind,
   rows,
@@ -25,114 +32,137 @@ export function Records({
   rows: Entry[];
   mutate: Mutate;
 }) {
-  const [edit, setEdit] = useState<Entry>({});
+  const [edit, setEdit] = useState<number | "new" | null>(null),
+    [search, setSearch] = useState("");
+  const [title, add, empty] = names[kind];
+  const q = search.toLowerCase();
+  const list = rows.filter(
+    (r) => !q || (r.name ?? r.question ?? "").toLowerCase().includes(q) || r.phone?.includes(q),
+  );
+  const form = (r: Entry) => (
+    <form
+      className="editRow"
+      onSubmit={async (e) => {
+        e.preventDefault();
+        const values = Object.fromEntries(new FormData(e.currentTarget));
+        const data = {
+          ...values,
+          id: r.id,
+          minutes: values.minutes ? Number(values.minutes) : 0,
+        };
+        if (await mutate("records/" + kind, data)) setEdit(null);
+      }}
+    >
+      {kind === "faq" ? (
+        <>
+          <label className="grow">
+            Въпрос
+            <input required name="question" defaultValue={r.question} autoFocus />
+          </label>
+          <label className="grow">
+            Отговор
+            <input required name="answer" defaultValue={r.answer} />
+          </label>
+        </>
+      ) : (
+        <label className="grow">
+          Име
+          <input required maxLength={100} name="name" defaultValue={r.name} autoFocus />
+        </label>
+      )}
+      {kind === "services" && (
+        <label>
+          Минути
+          <input
+            type="number"
+            required
+            min="5"
+            max="480"
+            step="5"
+            name="minutes"
+            defaultValue={r.minutes ?? 30}
+          />
+        </label>
+      )}
+      {kind === "patients" && (
+        <label>
+          Телефон
+          <input type="tel" name="phone" required defaultValue={r.phone} />
+        </label>
+      )}
+      <div className="row">
+        <button>{r.id ? "Запази" : "Добави"}</button>
+        <button className="secondary" type="button" onClick={() => setEdit(null)}>
+          Отказ
+        </button>
+      </div>
+    </form>
+  );
   return (
-    <section className="panel">
-      <h2>{names[kind]}</h2>
-      <ul>
-        {rows.map((r) => (
-          <li key={r.id}>
-            <span>
-              <strong>{r.name ?? r.question}</strong>
-              <small>
-                {r.phone ?? r.answer ?? (r.minutes ? r.minutes + " min" : "")}
-              </small>
-            </span>
-            <span>
-              <button className="plain" onClick={() => setEdit(r)}>
-                Edit
-              </button>{" "}
-              <button
-                className="plain"
-                onClick={async () => {
-                  if (
-                    confirm("Delete this record?") &&
-                    (await mutate(
-                      "records/" + kind + "/" + r.id,
-                      undefined,
-                      "DELETE",
-                    )) &&
-                    edit.id === r.id
-                  )
-                    setEdit({});
-                }}
-              >
-                Delete
-              </button>
-            </span>
-          </li>
-        ))}
-      </ul>
-      <form
-        key={edit.id ?? "new"}
-        onSubmit={async (e) => {
-          e.preventDefault();
-          const form = e.currentTarget,
-            values = Object.fromEntries(new FormData(form));
-          const data = {
-            ...values,
-            id: edit.id,
-            minutes: values.minutes ? Number(values.minutes) : 0,
-          };
-          if (await mutate("records/" + kind, data)) {
-            form.reset();
-            setEdit({});
-          }
-        }}
-      >
-        <div className="fields">
-          {kind === "faq" ? (
-            <>
-              <label>
-                Question
-                <input required name="question" defaultValue={edit.question} />
-              </label>
-              <label>
-                Answer
-                <input required name="answer" defaultValue={edit.answer} />
-              </label>
-            </>
-          ) : (
-            <label>
-              Name
-              <input required name="name" defaultValue={edit.name} />
-            </label>
-          )}
-          {kind === "services" && (
-            <label>
-              Minutes
-              <input
-                type="number"
-                required
-                min="5"
-                max="480"
-                name="minutes"
-                defaultValue={edit.minutes ?? 30}
-              />
-            </label>
-          )}
-          {kind === "patients" && (
-            <label>
-              Phone
-              <input
-                type="tel"
-                name="phone"
-                required
-                defaultValue={edit.phone}
-              />
-            </label>
-          )}
-        </div>
-        <button>{edit.id ? "Save changes" : "Add record"}</button>{" "}
-        {edit.id && (
-          <button className="plain" type="button" onClick={() => setEdit({})}>
-            Cancel
+    <section className="card">
+      <div className="cardHead">
+        <h2>{title}</h2>
+        {edit !== "new" && (
+          <button className="secondary small" onClick={() => setEdit("new")}>
+            <Icon name="plus" size={16} /> {add}
           </button>
         )}
-      </form>
+      </div>
+      {kind === "patients" && rows.length > 5 && (
+        <input
+          className="search"
+          type="search"
+          aria-label="Търси пациент"
+          placeholder="Търси по име или телефон"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+        />
+      )}
+      {edit === "new" && form({})}
+      {!rows.length && edit !== "new" && <Empty icon="plus" title={empty} />}
+      <ul className="rows">
+        {list.map((r) =>
+          edit === r.id ? (
+            <li key={r.id}>{form(r)}</li>
+          ) : (
+            <li key={r.id}>
+              <span className="rowMain">
+                <strong>{r.name ?? r.question}</strong>
+                <small>{r.phone ?? r.answer ?? (r.minutes ? r.minutes + " мин" : "")}</small>
+              </span>
+              <button
+                className="ghost small"
+                aria-label={"Редактирай " + (r.name ?? r.question)}
+                onClick={() => setEdit(r.id!)}
+              >
+                Редактирай
+              </button>
+              <button
+                className="ghost small dangerText"
+                aria-label={"Изтрий " + (r.name ?? r.question)}
+                onClick={() => {
+                  if (confirm(`Да се изтрие ли „${r.name ?? r.question}“?`))
+                    mutate("records/" + kind + "/" + r.id, undefined, "DELETE");
+                }}
+              >
+                Изтрий
+              </button>
+            </li>
+          ),
+        )}
+      </ul>
     </section>
   );
 }
+
+const sections = [
+  ["clinic", "Клиника"],
+  ["team", "Лекари и услуги"],
+  ["hours", "Работно време"],
+  ["patients", "Пациенти"],
+  ["faq", "Въпроси"],
+] as const;
+
 export default function Settings({
   catalog: c,
   activity: a,
@@ -142,195 +172,240 @@ export default function Settings({
   activity: Activity;
   mutate: Mutate;
 }) {
-  const [section, setSection] = useState("schedule");
+  const [section, setSection] = useState<string>("clinic");
   return (
     <>
-      <select
-        aria-label="Settings section"
-        value={section}
-        onChange={(e) => setSection(e.target.value)}
-      >
-        <option value="schedule">Working hours and booking</option>
-        {Object.entries(names).map(([v, n]) => (
-          <option key={v} value={v}>
-            {n}
-          </option>
+      <div className="pageHead">
+        <div>
+          <h1>Управление</h1>
+          <p className="muted">Промените важат веднага и за гласовия асистент.</p>
+        </div>
+      </div>
+      <nav className="subnav" aria-label="Раздели">
+        {sections.map(([id, label]) => (
+          <button
+            key={id}
+            className="tab"
+            aria-current={section === id ? "page" : undefined}
+            onClick={() => setSection(id)}
+          >
+            {label}
+          </button>
         ))}
-      </select>
-      {section !== "schedule" ? (
-        <Records
-          key={section}
-          kind={section as Kind}
-          rows={
-            section === "patients"
-              ? a.patients
-              : c[section as "faq" | "doctors" | "services"]
-          }
-          mutate={mutate}
-        />
-      ) : (
+      </nav>
+      {section === "clinic" && (
         <>
-          <section className="panel">
-            <h2>Clinic name</h2>
+          <section className="card">
+            <h2>Клиника</h2>
             <form
+              className="inline"
               key={c.clinic.name}
               onSubmit={(e) => {
                 e.preventDefault();
-                mutate("clinic", {
-                  name: new FormData(e.currentTarget).get("name"),
-                });
+                mutate("clinic", { name: new FormData(e.currentTarget).get("name") });
               }}
             >
-              <div className="fields">
-                <label>
-                  Name
-                  <input
-                    name="name"
-                    required
-                    maxLength={100}
-                    defaultValue={c.clinic.name}
-                  />
-                </label>
-              </div>
-              <button>Save name</button>{" "}
-              <button
-                type="button"
-                className="plain"
-                onClick={() =>
-                  mutate("clinic", { name: c.clinic.name, onboarded: false })
-                }
-              >
-                Run setup again
-              </button>
+              <label className="grow">
+                Име на клиниката
+                <input name="name" required maxLength={100} defaultValue={c.clinic.name} />
+              </label>
+              <button>Запази</button>
             </form>
           </section>
-          <section className="panel">
-            <h2>Booking mode</h2>
-            <label className="check">
+          <section className="card">
+            <h2>Записване по телефона</h2>
+            <label className="switch">
               <input
                 type="checkbox"
+                role="switch"
                 checked={c.clinic.approval_required}
                 onChange={(e) => mutate("mode", { approval: e.target.checked })}
               />
-              Require staff approval
+              <span>
+                <strong>Часовете от обаждания чакат потвърждение</strong>
+                <small>
+                  Изключено: асистентът записва часа веднага. Включено: часът е
+                  „чакащ“, докато някой от екипа го потвърди.
+                </small>
+              </span>
             </label>
           </section>
-          {c.doctors.map((d) => (
-            <section className="panel" key={d.id}>
-              <h2>{d.name}</h2>
-              <h3>Services</h3>
-              {c.services.map((s) => (
-                <label key={s.id} className="check">
-                  <input
-                    type="checkbox"
-                    checked={c.links.some(
-                      (l) =>
-                        l.practitioner_id === d.id && l.service_id === s.id,
-                    )}
-                    onChange={(e) =>
-                      mutate("link", {
-                        practitioner: d.id,
-                        service: s.id,
-                        enabled: e.target.checked,
-                      })
-                    }
-                  />
-                  {s.name}
-                </label>
-              ))}
-              <h3>Working hours</h3>
-              <ul>
-                {c.hours
-                  .filter((h) => h.practitioner_id === d.id)
-                  .map((h) => (
-                    <li key={h.weekday}>
-                      {weekdays[h.weekday]} · {h.opens.slice(0, 5)}–
-                      {h.closes.slice(0, 5)}
-                      <button
-                        className="plain"
-                        onClick={() =>
-                          mutate(
-                            `hours/${d.id}/${h.weekday}`,
-                            undefined,
-                            "DELETE",
-                          )
-                        }
-                      >
-                        Remove
-                      </button>
-                      {c.breaks
-                        .filter(
-                          (b) =>
-                            b.practitioner_id === d.id &&
-                            b.weekday === h.weekday,
-                        )
-                        .map((b) => (
-                          <span key={b.opens}>
-                            {" "}
-                            · break {b.opens.slice(0, 5)}–{b.closes.slice(0, 5)}
-                            <button
-                              className="plain"
-                              aria-label={`Remove ${weekdays[h.weekday]} break`}
-                              onClick={() =>
-                                mutate(
-                                  `breaks/${d.id}/${h.weekday}/${b.opens.slice(0, 5)}`,
-                                  undefined,
-                                  "DELETE",
-                                )
-                              }
-                            >
-                              Remove
-                            </button>
-                          </span>
-                        ))}
-                    </li>
-                  ))}
-              </ul>
-              <form
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  const f = new FormData(e.currentTarget);
-                  // One form, two buttons: the clicked one says hours or a break.
-                  const what = (
-                    e.nativeEvent as SubmitEvent
-                  ).submitter?.getAttribute("value");
-                  await mutate(what === "breaks" ? "breaks" : "hours", {
-                    practitioner: d.id,
-                    weekday: Number(f.get("weekday")),
-                    opens: f.get("opens"),
-                    closes: f.get("closes"),
-                  });
-                }}
-              >
-                <div className="fields">
-                  <label>
-                    Day
-                    <select name="weekday">
-                      {weekdays.slice(1).map((w, i) => (
-                        <option value={i + 1} key={w}>
-                          {w}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    From
-                    <input type="time" required name="opens" />
-                  </label>
-                  <label>
-                    To
-                    <input type="time" required name="closes" />
-                  </label>
-                </div>
-                <button value="hours">Save hours</button>{" "}
-                <button value="breaks" className="plain">
-                  Add break
-                </button>
-              </form>
-            </section>
-          ))}
+          <section className="card">
+            <h2>Първоначална настройка</h2>
+            <p className="muted">
+              Минете отново през стъпките за клиника, лекари и услуги. Данните се
+              запазват.
+            </p>
+            <button
+              className="secondary"
+              onClick={() => mutate("clinic", { name: c.clinic.name, onboarded: false })}
+            >
+              Стартирай настройката отново
+            </button>
+          </section>
         </>
       )}
+      {section === "team" && (
+        <>
+          <Records kind="doctors" rows={c.doctors} mutate={mutate} />
+          <Records kind="services" rows={c.services} mutate={mutate} />
+          {c.doctors.length > 0 && c.services.length > 0 && (
+            <section className="card">
+              <h2>Кой какво прави</h2>
+              <p className="muted">Асистентът записва услугата само при избраните лекари.</p>
+              <ul className="rows">
+                {c.doctors.map((d) => (
+                  <li key={d.id} className="links" style={{ "--c": colorOf(c, d.id) } as CSSProperties}>
+                    <strong>
+                      <span className="dot" aria-hidden="true" /> {d.name}
+                    </strong>
+                    <span className="chips" role="group" aria-label={"Услуги на " + d.name}>
+                      {c.services.map((s) => {
+                        const on = c.links.some(
+                          (l) => l.practitioner_id === d.id && l.service_id === s.id,
+                        );
+                        return (
+                          <button
+                            key={s.id}
+                            className="chip"
+                            aria-pressed={on}
+                            onClick={() =>
+                              mutate("link", { practitioner: d.id, service: s.id, enabled: !on })
+                            }
+                          >
+                            {on && <Icon name="check" size={14} />}
+                            {s.name}
+                          </button>
+                        );
+                      })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </>
+      )}
+      {section === "hours" &&
+        (c.doctors.length ? (
+          c.doctors.map((d) => <Week key={d.id} catalog={c} doctor={d} mutate={mutate} />)
+        ) : (
+          <Empty icon="clock" title="Първо добавете лекар" />
+        ))}
+      {section === "patients" && <Records kind="patients" rows={a.patients} mutate={mutate} />}
+      {section === "faq" && <Records kind="faq" rows={c.faq} mutate={mutate} />}
     </>
+  );
+}
+
+// A doctor's week: one row per weekday with hours and breaks, saved as you edit.
+function Week({
+  catalog: c,
+  doctor: d,
+  mutate,
+}: {
+  catalog: Catalog;
+  doctor: { id: number; name: string };
+  mutate: Mutate;
+}) {
+  const [adding, setAdding] = useState(0);
+  const short = (t: string) => t.slice(0, 5);
+  const save = (day: number, opens: string, closes: string, old?: Hours) => {
+    if (opens && closes && opens < closes && (opens !== short(old?.opens ?? "") || closes !== short(old?.closes ?? "")))
+      mutate("hours", { practitioner: d.id, weekday: day, opens, closes });
+  };
+  return (
+    <section className="card" style={{ "--c": colorOf(c, d.id) } as CSSProperties}>
+      <h2>
+        <span className="dot" aria-hidden="true" /> {d.name}
+      </h2>
+      <ul className="week">
+        {[1, 2, 3, 4, 5, 6, 7].map((w) => {
+          const h = c.hours.find((x) => x.practitioner_id === d.id && x.weekday === w);
+          const breaks = c.breaks.filter((b) => b.practitioner_id === d.id && b.weekday === w);
+          return (
+            <li key={w} className={h ? "" : "off"}>
+              <label className="switch compact">
+                <input
+                  type="checkbox"
+                  role="switch"
+                  checked={!!h}
+                  aria-label={`${d.name} работи в ${weekdays[w]}`}
+                  onChange={(e) =>
+                    e.target.checked
+                      ? mutate("hours", { practitioner: d.id, weekday: w, opens: "09:00", closes: "17:00" })
+                      : mutate(`hours/${d.id}/${w}`, undefined, "DELETE")
+                  }
+                />
+                <strong>{weekdays[w]}</strong>
+              </label>
+              {h ? (
+                <div className="dayHours" key={h.opens + h.closes}>
+                  <input
+                    type="time"
+                    aria-label={`${weekdays[w]} от`}
+                    defaultValue={short(h.opens)}
+                    onBlur={(e) => save(w, e.target.value, short(h.closes), h)}
+                  />
+                  <span aria-hidden="true">–</span>
+                  <input
+                    type="time"
+                    aria-label={`${weekdays[w]} до`}
+                    defaultValue={short(h.closes)}
+                    onBlur={(e) => save(w, short(h.opens), e.target.value, h)}
+                  />
+                  {breaks.map((b) => (
+                    <span key={b.opens} className="chip static">
+                      Почивка {short(b.opens)}–{short(b.closes)}
+                      <button
+                        className="iconButton tiny"
+                        aria-label={`Премахни почивката в ${weekdays[w]} ${short(b.opens)}`}
+                        onClick={() =>
+                          mutate(`breaks/${d.id}/${w}/${short(b.opens)}`, undefined, "DELETE")
+                        }
+                      >
+                        <Icon name="close" size={14} />
+                      </button>
+                    </span>
+                  ))}
+                  {adding === w ? (
+                    <form
+                      className="breakForm"
+                      onSubmit={async (e) => {
+                        e.preventDefault();
+                        const f = new FormData(e.currentTarget);
+                        if (
+                          await mutate("breaks", {
+                            practitioner: d.id,
+                            weekday: w,
+                            opens: f.get("opens"),
+                            closes: f.get("closes"),
+                          })
+                        )
+                          setAdding(0);
+                      }}
+                    >
+                      <input type="time" name="opens" required defaultValue="12:00" aria-label="Почивка от" />
+                      <span aria-hidden="true">–</span>
+                      <input type="time" name="closes" required defaultValue="13:00" aria-label="Почивка до" />
+                      <button className="primary small">Добави</button>
+                      <button type="button" className="ghost small" onClick={() => setAdding(0)}>
+                        Отказ
+                      </button>
+                    </form>
+                  ) : (
+                    <button className="ghost small" onClick={() => setAdding(w)}>
+                      <Icon name="plus" size={16} /> Почивка
+                    </button>
+                  )}
+                </div>
+              ) : (
+                <span className="muted">Почива</span>
+              )}
+            </li>
+          );
+        })}
+      </ul>
+    </section>
   );
 }

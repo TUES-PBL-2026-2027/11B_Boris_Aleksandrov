@@ -1,147 +1,137 @@
 import Image from "next/image";
-import type { CSSProperties } from "react";
 import mark from "../../brand/logo/mark.svg";
-import { Hero, CalendarPreview } from "./Example";
+import Reveal from "./Reveal";
+import { CallPlayer } from "./Example";
 import DemoForm from "./DemoForm";
-import RingWord from "./RingWord";
+import HeroVisual from "./landing/HeroVisual";
+import Stats from "./landing/Stats";
+import Features from "./landing/Features";
+import Skills from "./landing/Skills";
+import Faq from "./landing/Faq";
 import "./landing.css";
 
 function Brand() {
-  return <a className="wordmark" href="#home">
-    <Image src={mark} alt="" width={18} height={24} priority unoptimized />
-    CallNine
+  return <a className="lp-brand" href="#top" aria-label="CallNine, към началото">
+    <Image src={mark} alt="" width={20} height={27} priority unoptimized />
+    <span>CallNine</span>
   </a>;
 }
 
-const questions = [
-  ["Какво става, ако желаният час е зает?", "CallNine проверява графика и предлага до три други възможности. Ако междувременно някой заеме избрания час, асистентът търси отново."],
-  ["Можем ли да проверим заявките преди потвърждение?", "Да. В настройките изберете потвърждение от служител. Часът остава зает, докато екипът вземе решение."],
-  ["Какво е нужно, за да започнем?", "Посочвате клиниката, лекарите и услугите с тяхната продължителност. След това задавате работните дни и почивките на всеки лекар."],
-  ["Може ли пациент да премести или отмени час?", "Да. В учебната версия асистентът проверява името и телефона и уточнява за кое посещение става дума. При преместване старият час се освобождава само ако новият бъде записан успешно."],
-  ["На какви други въпроси отговаря асистентът?", "На въпроси, за които сте предоставили информация, например за цени, работно време, адрес и паркиране. За медицинска консултация пациентът трябва да говори с лекар."],
-  ["Ако пациентът предпочита да говори с човек?", "Асистентът оставя телефон и кратко резюме в „Обаждания“. Екипът вижда отворената задача и я приключва, след като върне обаждането."],
-];
+const marquee = ["Записване на часове", "Преместване и отмяна", "SMS напомняния", "Обратни обаждания",
+  "Цени и работно време", "Говори на български", "Отговаря 24/7", "Без чакане на линия"];
 
-const steps = [
-  {
-    title: "Проверка на графика",
-    text: "Пациентът иска час в 10:00. Той е зает, затова асистентът проверява продължителността на прегледа и предлага три алтернативи.",
-    scene: <><div className="taken"><s>10:00</s> зает</div><div className="offer"><b>09:30</b><b>11:00</b><b>12:30</b></div></>,
-  },
-  {
-    title: "Потвърждение на избора",
-    text: "Пациентът избира 09:30. CallNine повтаря деня, часа и лекаря. Преди да запише посещението, системата отново проверява дали мястото е свободно.",
-    scene: <div className="note"><small>Понеделник, 23 ноември</small><strong>09:30 · Преглед</strong>д-р Иванова</div>,
-  },
-  {
-    title: "Задачи за екипа",
-    text: "Клиниката избира директно записване или одобрение от служител. Ако е нужен разговор с човек, екипът получава задача за обратно обаждане.",
-    scene: <div className="note"><small>Обаждания · 09:32</small><strong>Заявка за разговор</strong>Въпрос за първо посещение</div>,
-  },
+const platform = [
+  { title: "Календар", text: "Ден, седмица и месец за всеки лекар. Плъзнете час, за да го преместите.", icon: <><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></> },
+  { title: "Обаждания", text: "Запис, текст и кратко резюме на всеки разговор с асистента.", icon: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z" /> },
+  { title: "Онлайн записване", text: "Страница, на която пациентите сами избират лекар, услуга и час.", icon: <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18" /></> },
+  { title: "SMS напомняния", text: "Потвърждение веднага след записа и напомняне в деня преди посещението.", icon: <path d="M4 5h16v11H9l-5 4V5Z" /> },
+  { title: "Задачи", text: "Обратни обаждания и заявки за одобрение на едно място, докато не бъдат приключени.", icon: <><rect x="4" y="4" width="16" height="16" rx="3" /><path d="m8 12 3 3 5-6" /></> },
+  { title: "Табло", text: "Днешните часове, новите заявки и пропуснатите обаждания с един поглед.", icon: <><rect x="3" y="3" width="8" height="10" rx="2" /><rect x="13" y="3" width="8" height="6" rx="2" /><rect x="13" y="11" width="8" height="10" rx="2" /><rect x="3" y="15" width="8" height="6" rx="2" /></> },
 ];
 
 export default function Home() {
-  return <div id="home" className="landing">
-    <header>
-      <nav aria-label="Основна навигация">
+  return <div id="top" className="lp">
+    <a className="lp-skip" href="#main">Към съдържанието</a>
+    <header className="lp-nav">
+      <nav className="lp-wrap" aria-label="Основна навигация">
         <Brand />
-        <a href="#product">Календар</a>
-        <a href="#steps">Как работи</a>
-        <a href="#faq">Въпроси</a>
-        <a className="staff-link" href="/staff">Вход</a>
-        <a className="primary small" href="#contact">Заявете демо</a>
+        <div className="lp-nav-links">
+          <a href="#product">Продукт</a>
+          <a href="#how">Как работи</a>
+          <a href="#faq">Въпроси</a>
+        </div>
+        <div className="lp-nav-actions">
+          <a className="lp-nav-login" href="/staff">Вход</a>
+          <a className="lp-btn lp-btn-ghost lp-nav-book" href="/book">Запишете час онлайн</a>
+          <a className="lp-btn lp-btn-primary" href="#contact">Заявете демо</a>
+        </div>
       </nav>
     </header>
-    <main>
-      <Hero />
 
-      <section id="night" className="night">
-        <div className="lede">
-          <h2>Телефонът звъни, докато работите.</h2>
-          <p>По време на преглед, в обедната почивка или след затваряне на кабинета. Пациентът може да избере час още в разговора.</p>
-        </div>
-        <ol className="timeline">
-          <li><time>21:40</time><b>Пациентът звъни</b>Кабинетът е затворен. Отговаря Нина, гласовият асистент на CallNine.</li>
-          <li><time>21:42</time><b>Часът е записан</b>Графикът проверява лекаря, услугата и почивките, преди да запази 09:30.</li>
-          <li><time>08:00</time><b>Екипът го вижда</b>Посещението е в календара на клиниката.</li>
-        </ol>
-        <dl className="specs">
-          <div><dt>Приемане на обаждания</dt><dd>24/7</dd></div>
-          <div><dt>Предложения за час</dt><dd>до 3</dd></div>
-          <div><dt>Интервал между началните часове</dt><dd>15 мин</dd></div>
-          <div><dt>Режими на потвърждение</dt><dd>2</dd></div>
-        </dl>
-      </section>
-
-      <section id="product" className="tinted">
-        <div className="lede center">
-          <h2>Всички записани часове в един календар</h2>
-          <p>Изберете име или ден в примерния график. В таблото на клиниката можете да преглеждате заявките, да потвърждавате посещения и да премествате часове.</p>
-          <a className="text-link" href="/staff">Вход за екипа</a>
-        </div>
-        <CalendarPreview />
-      </section>
-
-      <section id="steps" className="dark">
-        <div className="lede center"><h2>От разговора до записания час</h2></div>
-        <div className="stack">
-          {steps.map((step, i) => <article key={step.title} style={{ "--i": i } as CSSProperties}>
-            <div>
-              <span className="step">{i + 1}</span>
-              <h3>{step.title}</h3>
-              <p>{step.text}</p>
-            </div>
-            <div className="scene" aria-hidden="true">{step.scene}</div>
-          </article>)}
-        </div>
-      </section>
-
-      <section id="compare">
-        <div className="lede center"><h2>Защо CallNine?</h2></div>
-        <div className="columns">
-          <div>
-            <h3>Вместо съобщение след сигнала</h3>
-            <p>Гласовата поща пази молбата на пациента. CallNine може да завърши записването още при първото обаждане.</p>
+    <main id="main">
+      <section className="lp-hero" aria-labelledby="hero-title">
+        <div className="lp-hero-glow" aria-hidden="true" />
+        <div className="lp-wrap lp-hero-copy">
+          <p className="lp-pill">Нина отговаря денем и нощем</p>
+          <h1 id="hero-title">Гласов асистент за дентални клиники</h1>
+          <p className="lp-hero-sub">CallNine вдига телефона, предлага свободни часове и ги записва в календара ви.</p>
+          <div className="lp-hero-actions">
+            <a className="lp-btn lp-btn-primary lp-btn-lg" href="#contact">Заявете демо</a>
+            <a className="lp-btn lp-btn-ghost lp-btn-lg" href="#call">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.2v13.6a.8.8 0 0 0 1.2.7l10.6-6.8a.8.8 0 0 0 0-1.4L9.2 4.5A.8.8 0 0 0 8 5.2Z" /></svg>
+              Чуйте разговор
+            </a>
           </div>
-          <div>
-            <h3>Без допълнителен формуляр</h3>
-            <p>Онлайн календарът е удобен за хората, които обичат да избират сами. С CallNine пациентите, които предпочитат телефона, могат да направят същото на български.</p>
-          </div>
-          <div>
-            <h3>Графикът решава кой час е свободен</h3>
-            <p>Асистентът води разговора. Java проверява лекаря, услугата и почивките, а базата данни не допуска две застъпващи се резервации за един лекар.</p>
-          </div>
+          <p className="lp-hero-note">Пациент сте? <a href="/book">Запишете час онлайн</a></p>
+        </div>
+        <HeroVisual />
+      </section>
+
+      <div className="lp-marquee" aria-label="Какво поема асистентът">
+        <ul className="lp-marquee-track">
+          {[0, 1].map(copy => marquee.map(item => <li key={copy + item} aria-hidden={copy === 1 || undefined}>{item}</li>))}
+        </ul>
+      </div>
+
+      <Stats />
+
+      <section id="call" className="lp-section lp-call" aria-labelledby="call-title">
+        <div className="lp-wrap lp-call-grid">
+          <Reveal className="lp-head">
+            <p className="lp-eyebrow">Тестово обаждане</p>
+            <h2 id="call-title">Чуйте как Нина записва час</h2>
+            <p>Истински запис от тест с Демо Дентал. Пациентът иска зает час, асистентът предлага три други и записва избрания. Текстът върви заедно със звука.</p>
+          </Reveal>
+          <Reveal delay={120}><CallPlayer /></Reveal>
         </div>
       </section>
 
-      <section id="faq" className="tinted">
-        <div className="faq">
-          <h2>Въпроси от клиниките</h2>
-          <div>{questions.map(([question, answer], index) => <details key={question} open={index === 0}>
-            <summary>{question}</summary><p>{answer}</p>
-          </details>)}</div>
+      <Features />
+
+      <Skills />
+
+      <section id="product" className="lp-section" aria-labelledby="platform-title">
+        <div className="lp-wrap">
+          <Reveal className="lp-head lp-head-center">
+            <p className="lp-eyebrow">Платформата</p>
+            <h2 id="platform-title">Всичко за рецепцията на едно място</h2>
+            <p>Асистентът и екипът работят върху един и същ график, затова няма двойни записи.</p>
+          </Reveal>
+          <ul className="lp-cards">
+            {platform.map((card, i) => <Reveal as="li" key={card.title} delay={(i % 3) * 80}><div className="lp-card">
+              <span className="lp-card-icon" aria-hidden="true"><svg viewBox="0 0 24 24">{card.icon}</svg></span>
+              <h3>{card.title}</h3>
+              <p>{card.text}</p>
+            </div></Reveal>)}
+          </ul>
         </div>
       </section>
 
-      <section id="contact">
-        <div className="contact">
-          <div>
-            <h2>Заявете демо</h2>
-            <p>Ще настроим примерен график с вашите лекари и услуги. Ще се обадим заедно и ще видите как часът се появява в календара.</p>
-            <a className="text-link" href="tel:+359885266842">0885 266 842</a>
-          </div>
-          <DemoForm />
+      <Faq />
+
+      <section id="contact" className="lp-cta" aria-labelledby="contact-title">
+        <div className="lp-cta-glow" aria-hidden="true" />
+        <div className="lp-wrap lp-cta-grid">
+          <Reveal>
+            <p className="lp-eyebrow">Демо</p>
+            <h2 id="contact-title">Нека Нина вдигне първото ви обаждане</h2>
+            <p>Ще настроим примерен график с вашите лекари и услуги. Обаждаме се заедно и гледате как часът се появява в календара.</p>
+            <a className="lp-cta-phone" href="tel:+359885266842">0885 266 842</a>
+          </Reveal>
+          <Reveal delay={120} className="lp-form-card"><DemoForm /></Reveal>
         </div>
       </section>
     </main>
-    <footer>
-      <div className="footer-links">
-        <div><Brand /><p>Гласов асистент за дентални клиники.</p><small>© 2026 CallNine</small></div>
-        <div><b>Продукт</b><a href="#product">Календар</a><a href="#steps">Как работи</a><a href="#faq">Въпроси</a></div>
-        <div><b>За клиники</b><a href="#contact">Заявете демо</a><a href="tel:+359885266842">0885 266 842</a><a href="viber://chat?number=%2B359885266842">Viber</a></div>
-        <div><b>Екип</b><a href="/staff">Вход</a></div>
+
+    <footer className="lp-footer">
+      <div className="lp-wrap lp-footer-grid">
+        <div><Brand /><p>Гласов асистент за дентални клиники.</p></div>
+        <nav aria-label="Продукт"><h2>Продукт</h2><a href="#product">Платформа</a><a href="#how">Как работи</a><a href="#faq">Въпроси</a></nav>
+        <nav aria-label="За клиники"><h2>За клиники</h2><a href="#contact">Заявете демо</a><a href="tel:+359885266842">0885 266 842</a><a href="viber://chat?number=%2B359885266842">Viber</a></nav>
+        <nav aria-label="Достъп"><h2>Достъп</h2><a href="/staff">Вход за екипа</a><a href="/book">Запишете час онлайн</a></nav>
       </div>
-      <RingWord />
+      <div className="lp-wrap lp-footer-base"><small>© 2026 CallNine</small><small>Учебен проект, ТУЕС</small></div>
+      <p className="lp-footer-word" aria-hidden="true">CallNine</p>
     </footer>
   </div>;
 }

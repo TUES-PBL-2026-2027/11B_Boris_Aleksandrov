@@ -75,6 +75,16 @@ class AccessFilter extends OncePerRequestFilter {
         return ok && !rows.isEmpty() ? (Integer) rows.getFirst().get("employee_id") : null;
     }
 
+    // Patient self-booking: exact paths and methods only, no login.
+    private static boolean isPublic(String path, String method) {
+        return method.equals("GET") && (path.equals("/api/public/catalog") || path.equals("/api/public/slots"))
+                || method.equals("POST")
+                        && (path.equals("/api/public/book")
+                                || path.equals("/api/public/visit")
+                                || path.equals("/api/public/move")
+                                || path.equals("/api/public/cancel"));
+    }
+
     protected void doFilterInternal(
             HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws IOException, ServletException {
@@ -84,7 +94,10 @@ class AccessFilter extends OncePerRequestFilter {
             response.setStatus(400);
             return;
         }
-        if (path.equals("/health") || path.equals("/api/voice/post-call")) {
+        if (path.equals("/health")
+                || isPublic(path, request.getMethod())
+                || path.equals("/api/voice/post-call")
+                || (path.equals("/api/demo") && request.getMethod().equals("POST"))) {
             chain.doFilter(request, response);
             return;
         }

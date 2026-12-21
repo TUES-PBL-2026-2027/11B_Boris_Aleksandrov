@@ -1,22 +1,25 @@
 #!/bin/sh
+# Starts the school stack on http://localhost:8080.
+#   ./infrastructure/start.sh                 build the images from this checkout
+#   ./infrastructure/start.sh --pull          run the latest images published by CI
+#   ./infrastructure/start.sh path/to/.env    also pass the voice settings from that file
 set -eu
 cd "$(dirname "$0")/.."
-umask 077
-if [ ! -f infra.env ]; then
-  for key in CN_OWNER_PASSWORD CN_DB_PASSWORD CN_TOOLS_KEY CN_ADMIN_PASSWORD; do
-    printf '%s=%s\n' "$key" "$(openssl rand -hex 32)"
-  done > infra.env
+# Keep the school's DB and staff credentials separate from the prototype.
+if [ ! -f .env.school ]; then
+    (umask 077; set -C
+     printf 'SCHOOL_DB_PASSWORD=%s\nSTAFF_PASSWORD=%s\n' "$(openssl rand -hex 24)" "$(openssl rand -hex 12)" > .env.school)
 fi
-compose() { docker compose --env-file infra.env -f infrastructure/compose.yaml "$@"; }
-if [ "${1:-}" = "--no-build" ]; then
-  compose up -d --wait --no-build
+mode=--build
+if [ "${1:-}" = "--pull" ]; then
+    shift
+    export IMAGE_TAG=latest
+    docker compose --env-file .env.school pull api web
+    mode=--no-build
+fi
+if [ "$#" -eq 1 ]; then
+    docker compose --env-file "$1" --env-file .env.school up -d $mode --wait
 else
-  compose up -d --wait --build
+    docker compose --env-file .env.school up -d $mode --wait
 fi
-if [ "$(compose exec -T db psql -U postgres -d callnine -Atc 'select count(*) from clinics')" = 0 ]; then
-  {
-    printf '\\set password %s\n' "$(sed -n 's/^CN_ADMIN_PASSWORD=//p' infra.env)"
-    cat database/demo.sql
-  } | compose exec -T db psql -X -v ON_ERROR_STOP=1 -U postgres -d callnine
-fi
-echo "http://127.0.0.1:${CN_PORT:-8088}  admin@example.test  (CN_ADMIN_PASSWORD in infra.env)"
+echo "Open http://localhost:${SCHOOL_PORT:-8080}/staff as staff@callnine.local, password STAFF_PASSWORD from .env.school."

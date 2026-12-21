@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
-import "./globals.css";
+import "./system.css";
 
 // Self-hosted because next/font/google only ships Plus Jakarta Sans as
 // cyrillic-ext, which lacks basic Cyrillic (U+0400-045F). These files are the
@@ -30,7 +30,7 @@ export default function RootLayout({
 }: Readonly<{ children: ReactNode }>) {
   return (
     <html lang="bg" className={jakarta.variable}>
-      <body className="min-h-dvh bg-paper text-ink">{children}</body>
+      <body>{children}</body>
     </html>
   );
 }

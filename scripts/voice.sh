@@ -128,9 +128,12 @@ fi
 setenv ELEVENLABS_AGENT_ID "$agent"
 
 # 5. Point the agent at the new tools, the Bulgarian prompt and the webhook.
-call PATCH "convai/agents/$agent" "$(jq -n --rawfile prompt voice/prompt.bg.md --arg ids "$ids" --arg hook "$hook_id" '{
+# The greeting names the clinic from the database, so callers know where they called.
+clinic=$(docker compose --env-file .env.school exec -T db psql -U callnine -d callnine_school -Atc \
+    "select name from clinics order by clinic_id limit 1")
+call PATCH "convai/agents/$agent" "$(jq -n --rawfile prompt voice/prompt.bg.md --arg ids "$ids" --arg hook "$hook_id" --arg clinic "$clinic" '{
     conversation_config: {agent: {
-        first_message: "Здравейте! Това е гласовият асистент на денталната клиника. С какво мога да помогна?",
+        first_message: ("Здравейте! Това е гласовият асистент на клиника " + $clinic + ". С какво мога да помогна?"),
         language: "bg",
         prompt: {prompt: $prompt, tool_ids: ($ids | split(" ") | map(select(. != "")))}}},
     platform_settings: {
@@ -142,5 +145,9 @@ cleanup "$old"
 # 6. Restart the API so it reads the new secrets.
 docker compose --env-file .env.school up -d --wait api > /dev/null
 echo "Calling is on. Public link: $url"
+call GET convai/phone-numbers | jq -r --arg a "$agent" '
+    [.[] | select(.assigned_agent.agent_id == $a) | .phone_number]
+    | if length > 0 then "Call from your phone: " + join(", ")
+      else "No phone number is assigned to this agent in ElevenLabs." end' || true
 call GET "convai/agents/$agent" | jq -r '.conversation_config.agent.prompt.tools[]
     | "  tool \(.name) -> \(.api_schema.url // "built in")"'

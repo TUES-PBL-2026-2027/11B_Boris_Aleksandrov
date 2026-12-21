@@ -140,7 +140,7 @@ flowchart LR
 
 ## 9. Frontend и дизайн
 
-**Технологии:** Next.js с React и TypeScript. Интерфейсът е на английски, а документацията на български. Приложението за служители е в `frontend/app/`, а началната страница е статичен `frontend/public/home.html`.
+**Технологии:** Next.js с React и TypeScript. Интерфейсът и документацията са на български. Приложението за служители е в `frontend/app/staff/`, а началната страница е `frontend/app/page.tsx` с формата за демо (`POST /api/demo`).
 
 **Защо са избрани:**
 - **Next.js:** един проект дава и статичната страница, и приложението, и сървър за production (`output: "standalone"`), който влиза в малък Docker образ.

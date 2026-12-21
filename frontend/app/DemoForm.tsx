@@ -22,14 +22,14 @@ export default function DemoForm() {
     }
   }
 
-  if (status === "sent") return <p role="status">Заявката е записана в таблото на екипа. Датата за демонстрацията предстои да се уточни.</p>;
+  if (status === "sent") return <p role="status" className="lp-form-done">Заявката е записана в таблото на екипа. Датата за демонстрацията предстои да се уточни.</p>;
 
-  return <form onSubmit={submit}>
+  return <form className="lp-form" onSubmit={submit}>
     <label>Вашето име<input required name="name" autoComplete="name" maxLength={80} pattern=".*\S.*" /></label>
     <label>Клиника<input required name="clinic" autoComplete="organization" maxLength={120} pattern=".*\S.*" /></label>
     <label>Имейл<input required name="email" autoComplete="email" type="email" maxLength={254} pattern=".+@.+[.].+" /></label>
     <small>Данните се записват в локалното табло на екипа. За учебен тест използвайте примерни данни.</small>
-    <button className="primary" disabled={status === "sending"}>{status === "sending" ? "Изпращане…" : "Заявете демо"}</button>
+    <button type="submit" className="lp-btn lp-btn-primary lp-btn-lg" disabled={status === "sending"}>{status === "sending" ? "Изпращане…" : "Заявете демо"}</button>
     {status === "error" && <p role="alert">Не успяхме да запишем заявката. Проверете данните или се обадете.</p>}
     {status === "limited" && <p role="alert">Твърде много заявки. Опитайте след минута.</p>}
   </form>;
