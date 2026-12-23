@@ -1,4 +1,6 @@
-FROM node:24-alpine AS build
+# Built once on the builder's own processor: the server is plain JavaScript and every image is SVG.
+# shortcut: sharp is only for that processor, install it per platform before adding resized photos.
+FROM --platform=$BUILDPLATFORM node:24-alpine AS build
 # The landing page imports ../brand and ../locales, so they sit next to frontend/.
 WORKDIR /src/frontend
 COPY frontend/package*.json ./

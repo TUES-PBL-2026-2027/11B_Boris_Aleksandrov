@@ -1,4 +1,5 @@
-FROM maven:3.9-eclipse-temurin-21 AS build
+# Built once on the builder's own processor: a jar runs on any.
+FROM --platform=$BUILDPLATFORM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /src
 COPY backend/pom.xml backend/
 RUN mvn -q -f backend/pom.xml dependency:go-offline

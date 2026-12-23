@@ -57,6 +57,8 @@ jobs:
         with:
           context: .
           file: backend/Dockerfile
+          # Intel for the VM, ARM for a cluster on an Apple laptop.
+          platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ env.IMAGE }}-api:latest,${{ env.IMAGE }}-api:${{ github.sha }}
           cache-from: type=gha,scope=api
@@ -65,7 +67,38 @@ jobs:
         with:
           context: .
           file: frontend/Dockerfile
+          platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ env.IMAGE }}-web:latest,${{ env.IMAGE }}-web:${{ github.sha }}
           cache-from: type=gha,scope=web
           cache-to: type=gha,mode=max,scope=web
+
+  # Runs on the laptop that has the Kubernetes cluster, through its self-hosted runner.
+  # Only code already in main gets here; the copy of this repository elsewhere has no cluster.
+  deploy:
+    needs: publish
+    if: github.repository_owner == 'TUES-PBL-2026-2027'
+    runs-on: self-hosted
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: read
+    env:
+      KUBE: kubectl --context kind-callnine -n callnine
+    steps:
+      - uses: actions/checkout@v4
+      - name: Let the cluster download the images
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          $KUBE create secret docker-registry ghcr --docker-server=ghcr.io \
+            --docker-username="$GITHUB_ACTOR" --docker-password="$TOKEN" --dry-run=client -o yaml \
+            | $KUBE apply -f -
+      - name: Deploy this commit
+        run: ./infrastructure/k8s.sh deploy "$GITHUB_SHA"
+      - name: Show what went wrong
+        if: failure()
+        run: |
+          $KUBE get pods
+          $KUBE get events --sort-by=.lastTimestamp | tail -20
+          $KUBE logs deployment/api --tail=50
