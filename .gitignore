@@ -11,3 +11,10 @@ frontend/public/.taste-skill/
 *.tsbuildinfo
 tests/node_modules/
 .voice-backup/
+# Helper files for AI tools. They stay on the laptop and are not part of the app.
+.agents/
+.claude/
+.impeccable/
+skills-lock.json
+PRODUCT.md
+frontend/AGENTS.md

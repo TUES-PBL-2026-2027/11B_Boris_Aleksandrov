@@ -3,7 +3,7 @@ import { sofia } from "../data";
 
 const TICK_MS = 30_000;
 
-// The clinic's time. It drives the now-line, the greeting and "next appointment".
+// The clock on the clinic's wall. The "now" line, the greeting and "next appointment" look at it.
 export function useNow() {
   const [now, setNow] = useState(sofia);
   useEffect(() => {

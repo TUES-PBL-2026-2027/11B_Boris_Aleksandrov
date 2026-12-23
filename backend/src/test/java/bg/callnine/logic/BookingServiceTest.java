@@ -13,6 +13,7 @@ import org.junit.jupiter.api.Test;
 import java.util.Arrays;
 import java.util.List;
 
+/** Do booking, moving and cancelling follow the rules? The visits are in a list, not in a database. */
 class BookingServiceTest {
     private static final int EMPLOYEE = 7;
     private static final String OTHER_PHONE = "0899999999";

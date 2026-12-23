@@ -4,7 +4,7 @@ import bg.callnine.logic.TreatmentRepository;
 
 import org.springframework.stereotype.Repository;
 
-/** Stores treatments in PostgreSQL, in the table called services. */
+/** The storekeeper of treatments. In PostgreSQL their table is called services. */
 @Repository
 class JdbcTreatmentRepository implements TreatmentRepository {
     private final ClinicDatabase db;

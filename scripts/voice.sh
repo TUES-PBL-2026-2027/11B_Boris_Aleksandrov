@@ -1,5 +1,6 @@
 #!/bin/sh
-# Connects the ElevenLabs agent "CallNine" (and its phone number) to this Java app, or gives it back.
+# Introduces the phone assistant "CallNine" (it lives in ElevenLabs) to this Java app, or gives it back.
+# Like hiring an operator: give them the phone book, the instructions and a badge for the door.
 #   scripts/voice.sh on  ~/Documents/GitHub/callnine/.env   public link + Bulgarian agent on the Java API
 #   scripts/voice.sh off ~/Documents/GitHub/callnine/.env   restore the agent saved in .voice-backup/
 #   scripts/voice.sh test ~/Documents/GitHub/callnine/.env  simulated Bulgarian call that really books
@@ -28,9 +29,9 @@ stop_tunnel() { # the Cloudflare tunnel an older version of this script left run
     [ -f "$backup/tunnel.pid" ] && kill "$(cat "$backup/tunnel.pid")" 2>/dev/null || true
     rm -f "$backup/tunnel.pid"
 }
-cleanup() { # delete the tools, secret and webhook a previous "on" created
+cleanup() { # delete what a previous "on" created: webhook, tools, then the secret the tools hold on to
     [ -f "$1" ] || return 0
-    while read -r path; do call DELETE "$path" > /dev/null || true; done < "$1"
+    sort -r "$1" | while read -r path; do call DELETE "$path" > /dev/null || true; done
     rm -f "$1"
 }
 
@@ -78,13 +79,13 @@ if [ "$action" = test ]; then
     exit
 fi
 
-# 1. The permanent public address of this laptop (Tailscale Funnel, opened by scripts/callnine.command).
+# 1. The door: the permanent public address of this laptop (scripts/callnine.command opens it).
 stop_tunnel
 url=https://$(tailscale --socket="$HOME/.local/state/callnine/ts.sock" status --json | jq -r '.Self.DNSName | rtrimstr(".")')
 curl -fsS -m 10 -o /dev/null "$url/health" ||
     { echo "The public link does not answer. Run scripts/callnine.command on first." >&2; exit 1; }
 
-# 2. The voice tools send "Authorization: Bearer <TOOLS_SHARED_SECRET>", stored as an ElevenLabs secret.
+# 2. The badge: a secret word the assistant shows with every question. ElevenLabs keeps it hidden.
 grep -q '^TOOLS_SHARED_SECRET=.' .env.school || setenv TOOLS_SHARED_SECRET "$(openssl rand -hex 24)"
 tools_secret=$(sed -n 's/^TOOLS_SHARED_SECRET=//p' .env.school)
 old="$backup/created.old"
@@ -94,7 +95,7 @@ secret=$(call POST convai/secrets "$(jq -n --arg v "Bearer $tools_secret" \
 secret_id=$(echo "$secret" | jq -r .secret_id)
 echo "convai/secrets/$secret_id" >> "$backup/created.txt"
 
-# 3. One ElevenLabs tool per endpoint in voice/tools.json.
+# 3. The buttons the assistant may press: free times, book, move... One for each entry in voice/tools.json.
 ids=""
 for i in $(seq 0 $(($(jq length voice/tools.json) - 1))); do
     tool=$(jq --argjson i "$i" --arg url "$url" --arg sid "$secret_id" '.[$i]
@@ -107,7 +108,7 @@ for i in $(seq 0 $(($(jq length voice/tools.json) - 1))); do
     ids="$ids $id"
 done
 
-# 4. Call history: ElevenLabs signs each finished call (HMAC) and posts it to the Java API.
+# 4. The call history: after each call ElevenLabs sends a letter with a seal (HMAC), so we know it is real.
 # The API key needs the webhooks_write permission; without it the old webhook stays.
 hook_id=$(jq -r .platform_settings.workspace_overrides.webhooks.post_call_webhook_id "$backup/live-agent.json")
 if hook=$(call POST workspace/webhooks "$(jq -n --arg u "$url/api/voice/post-call" \
@@ -120,7 +121,7 @@ else
 fi
 setenv ELEVENLABS_AGENT_ID "$agent"
 
-# 5. Point the agent at the new tools, the Bulgarian prompt and the webhook.
+# 5. Give the assistant its buttons, its instructions in Bulgarian and the address for the letters.
 # The greeting names the clinic from the database, so callers know where they called.
 clinic=$(docker compose --env-file .env.school exec -T db psql -U callnine -d callnine_school -Atc \
     "select name from clinics order by clinic_id limit 1")

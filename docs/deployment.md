@@ -1,8 +1,24 @@
-# Running on a Linux VM
+# Как да пуснем CallNine на Linux виртуална машина
 
-Copy the repository to the machine. You need Docker Engine with Compose v2 and OpenSSL. From the repository root, run `./infrastructure/start.sh`. Nginx accepts requests on loopback port 8080. The Java, Next.js and PostgreSQL containers talk over the internal Compose network. The database port is reachable only inside that network.
+**Просто казано:** виртуалната машина (VM) е компютър, който живее вътре в друг компютър. Местим нашия ресторант в нова сграда. Рецептите (кодът) и кутиите (Docker) са същите, затова храната излиза същата.
 
-For public access, point the DNS name at the VM. In the machine's public HTTPS server, set up a reverse proxy to `http://127.0.0.1:8080`. For example, with Caddy installed and a domain whose DNS records are correct, the configuration is as follows. Replace the example name with your own domain and allow ports 80 and 443 through to the public proxy.
+## 1. Пускане
+
+На машината трябват Docker Engine с Compose v2 и OpenSSL. Копирайте хранилището и от главната му папка изпълнете:
+
+```sh
+./infrastructure/start.sh
+```
+
+Приложението отговаря само на самата машина, на порт 8080. Базата не се вижда отвън.
+
+## 2. Входна врата към интернет
+
+Сега вратата е отворена само отвътре. За да влизат хора от интернет, трябва портиер, който пази на улицата и води гостите до порт 8080. Това е *reverse proxy*. Тук е Caddy, защото сам взема HTTPS сертификат.
+
+1. Насочете домейна (DNS) към адреса на машината.
+2. Отворете портове 80 и 443.
+3. Настройте Caddy, като смените примерното име с вашия домейн:
 
 ```caddyfile
 clinic.example.org {
@@ -10,13 +26,27 @@ clinic.example.org {
 }
 ```
 
-The containers use the Europe/Sofia time zone for the schedule. Each instance serves the clinic set by the server-side `CLINIC_ID` setting. The demo data is for clinic 1.
+## 3. Проверка
 
 ```sh
-docker compose --env-file .env.school ps
-docker compose --env-file .env.school logs --tail=30 api
-docker compose --env-file .env.school restart web
-curl -fsS http://localhost:8080/health
+docker compose --env-file .env.school ps                   # кой работи
+docker compose --env-file .env.school logs --tail=30 api   # какво каза Java последно
+docker compose --env-file .env.school restart web          # пуска наново само сайта
+curl -fsS http://localhost:8080/health                     # „Жив ли си?“
 ```
 
-To show that data persists, book an appointment in the calendar. Run `docker compose --env-file .env.school down`, then the same start command you used the first time. Open the date again. PostgreSQL keeps the data in the named volume `school-data`. Keep the generated `.env.school` file between runs as well.
+## 4. Как да покажем, че данните остават
+
+Контейнерът е стаята, а данните са в шкаф, който местим от стая в стая. Можем да съборим стаята и да построим нова, а шкафът остава. Шкафът е volume `school-data`.
+
+1. Запишете час в календара.
+2. Спрете всичко: `docker compose --env-file .env.school down`
+3. Пуснете пак: `./infrastructure/start.sh`
+4. Отворете същата дата. Часът е там.
+
+Не добавяйте `-v` към `down`: това изхвърля и шкафа. Пазете и файла `.env.school`, защото в него са паролите.
+
+## Добре е да се знае
+
+- Часовете са по българско време (`Europe/Sofia`).
+- Една инсталация работи за една клиника. Коя, казва `CLINIC_ID`. Примерните данни са за клиника 1.

@@ -1,5 +1,5 @@
 #!/bin/sh
-# Turns CallNine on and off. The app and its database run on this laptop; Tailscale Funnel (free) lets
+# The light switch of CallNine. The app and its database run on this laptop; Tailscale Funnel (free) lets
 # https://app.callnine.eu reach them while it is on. Bookings are kept when it is off.
 #   double-click, or scripts/callnine.command    switch to the other state
 #   scripts/callnine.command on|off|status
@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 PATH=/opt/homebrew/bin:/usr/local/bin:$PATH # a double-click may start without Homebrew
 local=http://localhost:${SCHOOL_PORT:-8080}
 site=https://app.callnine.eu
-state=$HOME/.local/state/callnine # holds this laptop's Tailscale key, so it stays outside the repo
+state=$HOME/.local/state/callnine # holds this laptop's key for Tailscale, so it stays outside the repo
 answers() { curl -fsS -m 10 -o /dev/null "$1" 2>/dev/null; }
 ts() { tailscale --socket="$state/ts.sock" "$@"; }
 linked() { ts status > /dev/null 2>&1; }
@@ -39,7 +39,7 @@ on)
     command -v tailscaled > /dev/null || { echo "Public site stays off. Run: brew install tailscale" >&2; exit 1; }
     mkdir -p "$state"; chmod 700 "$state"
     if ! daemon > /dev/null; then
-        # Userspace mode needs no admin rights and does not change this laptop's network.
+        # Opens the tunnel. This mode needs no admin password and leaves the laptop's network alone.
         nohup tailscaled --tun=userspace-networking --statedir="$state" --socket="$state/ts.sock" \
             > "$state/tailscaled.log" 2>&1 &
         # Keep the Mac awake while the site is public (closing the lid still puts it to sleep).

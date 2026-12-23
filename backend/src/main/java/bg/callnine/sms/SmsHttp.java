@@ -13,7 +13,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Base64;
 
-/** Posts one request to an SMS provider. Every provider uses it instead of repeating it. */
+/** The postman's bicycle: carries one request over the internet and checks that it was accepted. */
 class SmsHttp {
     private static final Duration CONNECT_TIMEOUT = Duration.ofSeconds(10);
     private static final Duration ANSWER_TIMEOUT = Duration.ofSeconds(20);

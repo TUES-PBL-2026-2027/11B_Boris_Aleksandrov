@@ -4,7 +4,7 @@ import bg.callnine.logic.ClinicRepository;
 
 import org.springframework.stereotype.Repository;
 
-/** Stores the clinic's settings in PostgreSQL. */
+/** The storekeeper of the clinic's own settings, such as its name. They are in PostgreSQL. */
 @Repository
 class JdbcClinicRepository implements ClinicRepository {
     private final ClinicDatabase db;

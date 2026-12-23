@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, type CSSProperties } from "react";
 
-// Half-hour rows from 08:00. tone picks the chip colour.
+// The visits in the picture. A row is half an hour, from 08:00, and tone is the colour.
 const visits = [
   { d: 1, s: 1, l: 2, name: "Елица Николова", svc: "Почистване", tone: "info" },
   { d: 1, s: 6, l: 2, name: "Иван Попов", svc: "Преглед", tone: "ok" },
@@ -17,14 +17,14 @@ const visits = [
 const days = ["Пн 23", "Вт 24", "Ср 25", "Чт 26", "Пт 27"];
 const hours = ["08:00", "09:00", "10:00", "11:00", "12:00", "13:00"];
 
-// Decorative product mock: the cards drift with scroll at different speeds.
+// Only a picture of the app, not the real one. The cards float at different speeds as you scroll.
 export default function HeroVisual() {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const el = root.current;
     if (!el || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     let frame = 0;
-    // --p drives the floating cards; --t (0 tilted away, 1 flat and facing you) drives the monitor as it scrolls into view.
+    // Two numbers for the CSS: --p moves the cards; --t turns the monitor (0 is tilted, 1 faces you).
     const update = () => {
       frame = 0;
       el.style.setProperty("--p", String(Math.min(scrollY / innerHeight, 1)));

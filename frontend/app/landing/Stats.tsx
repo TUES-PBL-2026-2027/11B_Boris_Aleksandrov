@@ -9,7 +9,7 @@ const stats = [
 ];
 
 const COUNT_MS = 1200;
-// Numbers are server-rendered final; on view they count up once (skipped with reduced motion).
+// Numbers that count up once when you reach them. People who turned animations off see the final number.
 export default function Stats() {
   const root = useRef<HTMLElement>(null);
   useEffect(() => {

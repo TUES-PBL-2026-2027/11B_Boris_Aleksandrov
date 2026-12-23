@@ -4,7 +4,7 @@ import bg.callnine.logic.FaqRepository;
 
 import org.springframework.stereotype.Repository;
 
-/** Stores questions in PostgreSQL. */
+/** The storekeeper of questions and answers for the phone assistant. They are in PostgreSQL. */
 @Repository
 class JdbcFaqRepository implements FaqRepository {
     private final ClinicDatabase db;

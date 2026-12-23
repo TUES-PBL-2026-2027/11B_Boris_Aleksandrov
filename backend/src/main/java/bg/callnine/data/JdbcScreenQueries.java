@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Reads the lists for the screens from PostgreSQL. */
+/** Brings ready-made lists for the screens. It only reads and changes nothing. */
 @Repository
 class JdbcScreenQueries implements ScreenQueries {
     private static final int LATEST_CALLS = 100;

@@ -8,7 +8,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.List;
 import java.util.Map;
 
-/** Sends through the SIM card of an Android phone with the free app SMS Gateway. */
+/** The free postman: an Android phone with the app SMS Gateway sends the SMS from its own SIM card. */
 class SmsGateSender extends HttpSmsSender {
     private final ObjectMapper json;
 

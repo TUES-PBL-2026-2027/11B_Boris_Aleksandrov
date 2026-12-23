@@ -34,7 +34,7 @@ const skills = [
   },
 ];
 
-// WAI-ARIA tabs: arrow keys, Home and End move between tabs; the indicator slides with transform only.
+// Tabs, like dividers in a folder. The arrow keys, Home and End move between them too.
 export default function Skills() {
   const [active, setActive] = useState(0);
   const tabs = useRef<(HTMLButtonElement | null)[]>([]);

@@ -14,7 +14,10 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-/** Stores appointments in PostgreSQL. */
+/**
+ * The storekeeper of visits: puts them in PostgreSQL and finds them again. Here is only SQL and no rules.
+ * A visit is never deleted. It only gets a new status, like a line crossed out in a notebook.
+ */
 @Repository
 class JdbcAppointmentRepository implements AppointmentRepository {
     private final ClinicDatabase db;

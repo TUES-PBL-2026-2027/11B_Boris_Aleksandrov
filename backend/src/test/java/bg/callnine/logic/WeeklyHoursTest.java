@@ -9,6 +9,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.LocalTime;
 
+/** Are impossible hours refused, such as an end before the start? */
 class WeeklyHoursTest {
     private static final LocalTime NINE = LocalTime.of(9, 0);
     private static final LocalTime FIVE = LocalTime.of(17, 0);

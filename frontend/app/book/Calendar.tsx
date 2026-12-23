@@ -11,8 +11,8 @@ type Props = {
   onMonth: (year: number, month: number) => void;
 };
 
-// Month grid. Arrow keys move by day/week, PageUp/PageDown by month. Days without free times
-// stay focusable (so arrows work) but are marked aria-disabled and ignore clicks.
+// One month, like a calendar on the wall. Arrow keys move by day or week, PageUp/PageDown by month.
+// The keys can step on a day without free times, but it cannot be chosen (aria-disabled says so).
 export default function Calendar({ today, last, slots, selected, onPick, onMonth }: Props) {
   const start = selected ?? today;
   const [year, setYear] = useState(Number(start.slice(0, 4)));

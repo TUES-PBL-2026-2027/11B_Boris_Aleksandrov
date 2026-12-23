@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Test;
 
 import java.util.List;
 
+/** Does it find the empty seats? Checks the edges too: closing time, days off and the past. */
 class SlotCalculatorTest {
     private static final TimeRange NINE_TO_TEN = new TimeRange(at(9, 0), at(10, 0));
 

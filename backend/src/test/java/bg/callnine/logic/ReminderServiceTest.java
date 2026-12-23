@@ -11,6 +11,7 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
 
+/** Does the alarm clock send one SMS, on time, and never at night? */
 class ReminderServiceTest {
     private static final Reminder FIRST = new Reminder(1, "+359888000001", "Усмивка", at(9, 15), "1234567890");
     private static final Reminder SECOND = new Reminder(2, "+359888000002", "Усмивка", at(10, 0), "2345678901");

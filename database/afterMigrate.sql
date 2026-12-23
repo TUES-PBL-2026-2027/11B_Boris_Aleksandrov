@@ -1,5 +1,6 @@
--- Flyway runs this after every migration. The app logs in as callnine_app: not the owner, not a
--- superuser and without BYPASSRLS, so the clinic_isolation rules of V1 always apply to it.
+-- Flyway runs this after every migration. It makes the key for the app: the role callnine_app.
+-- This key is a guest's key, not the owner's, so the rule "see only your own clinic"
+-- (clinic_isolation in V1) always works for it.
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT FROM pg_roles WHERE rolname = 'callnine_app') THEN

@@ -3,7 +3,7 @@ package bg.callnine.sms;
 import bg.callnine.logic.SmsException;
 import bg.callnine.logic.SmsSender;
 
-/** Used when no SMS provider is set up. */
+/** The postman on holiday: used when no SMS provider is set up. He says so and sends nothing. */
 class DisabledSmsSender implements SmsSender {
     @Override
     public boolean isEnabled() {

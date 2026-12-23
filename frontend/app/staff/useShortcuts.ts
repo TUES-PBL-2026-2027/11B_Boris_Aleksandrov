@@ -8,7 +8,7 @@ type Shortcuts = {
   help: () => void;
 };
 
-// Ctrl/⌘+K works anywhere; single keys only when no field or dialog has focus.
+// Keyboard shortcuts. Ctrl/⌘+K works anywhere. Single letters rest while you type or a window is open.
 export function useShortcuts(enabled: boolean, run: Shortcuts) {
   const onKey = useEffectEvent((e: KeyboardEvent) => {
     const key = e.key.toLowerCase();

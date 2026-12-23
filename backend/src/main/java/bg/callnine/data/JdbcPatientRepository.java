@@ -6,7 +6,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
-/** Stores patients in PostgreSQL. */
+/** The storekeeper of patients: finds them in PostgreSQL by phone number and adds the new ones. */
 @Repository
 class JdbcPatientRepository implements PatientRepository {
     private final ClinicDatabase db;

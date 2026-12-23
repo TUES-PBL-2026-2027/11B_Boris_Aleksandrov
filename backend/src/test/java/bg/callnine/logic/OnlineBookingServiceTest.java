@@ -19,6 +19,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.LocalDateTime;
 
+/** Do the extra rules for strangers on the website work? */
 class OnlineBookingServiceTest {
     private static final Integer ANY_DOCTOR = null;
 

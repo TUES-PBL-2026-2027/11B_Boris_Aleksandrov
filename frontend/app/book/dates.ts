@@ -1,5 +1,5 @@
-// Date helpers. Slot strings are Sofia wall-clock times like "2026-12-28T09:15:00"; we never
-// convert them through the browser's own time zone, except for the calendar file.
+// Small helpers for dates. "2026-12-28T09:15:00" is what the clock on the clinic's wall shows, so a
+// patient abroad sees the same time. Only the calendar file needs the exact moment.
 export const SOFIA = "Europe/Sofia";
 const MONTHS = ["януари", "февруари", "март", "април", "май", "юни", "юли", "август", "септември", "октомври", "ноември", "декември"];
 const WEEKDAYS = ["неделя", "понеделник", "вторник", "сряда", "четвъртък", "петък", "събота"];
@@ -29,14 +29,14 @@ export function shortDate(day: string) {
   return `${SHORT[d.getUTCDay()]}, ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]!.slice(0, 3)}`;
 }
 
-// Monday-first grid of a month: leading nulls, then the day strings.
+// The squares of a month, from Monday: first the empty ones (null), then the days.
 export function monthDays(y: number, m: number): (string | null)[] {
   const lead = (new Date(Date.UTC(y, m, 1)).getUTCDay() + 6) % 7;
   const count = new Date(Date.UTC(y, m + 1, 0)).getUTCDate();
   return [...Array(lead).fill(null), ...Array.from({ length: count }, (_, i) => iso(y, m, i + 1))];
 }
 
-// The UTC instant of a Sofia wall-clock time (one correction step covers summer time).
+// The exact moment when the clock in Sofia shows this time. The second step corrects summer time.
 function sofiaToUtc(local: string) {
   const [y = 0, mo = 1, da = 1, h = 0, mi = 0] = local.split(/[-T:]/).map(Number);
   const wall = Date.UTC(y, mo - 1, da, h, mi);

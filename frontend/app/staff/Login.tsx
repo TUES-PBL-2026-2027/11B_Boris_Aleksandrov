@@ -2,7 +2,8 @@ import { FormEvent, useState } from "react";
 import { api } from "../data";
 import Logo from "../Logo";
 
-// HTTP Basic: email:password in Base64. btoa accepts only bytes, so Cyrillic is encoded first.
+// Packs "email:password" the way the server expects it (HTTP Basic). This is packing, not a secret code:
+// HTTPS hides it on the way. btoa knows only simple letters, so Cyrillic is turned into bytes first.
 function basicToken(email: string, password: string) {
   const bytes = new TextEncoder().encode(email + ":" + password);
   return btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""));

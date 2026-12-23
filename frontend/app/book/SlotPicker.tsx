@@ -20,7 +20,8 @@ const DAYS_AT_ONCE = 6; // parallel requests, so the server is not flooded
 const ONE_COLUMN_WIDTH = 800;
 
 // Next free times, a month calendar and the times of the chosen day. Shared by /book and /visit.
-// Mount it with key={service:practitioner}: its cache lives as long as it is on screen.
+// It remembers the times it already asked for. Give it key={service:practitioner}, so that a new
+// service or doctor starts with an empty memory.
 export default function SlotPicker({ service, practitioner, day, skip = null, onDay, onPick }: Props) {
   const now = today();
   const last = addDays(now, BOOKING_DAYS);
