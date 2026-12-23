@@ -182,6 +182,10 @@ export async function api(
     throw new ApiError("Няма връзка със сървъра. Опитайте отново.", 0);
   }
   const body = await response.text();
+  // An HTML 404 or a 502+ comes from a proxy in front of the API: the API itself is off.
+  const html = response.headers.get("Content-Type")?.includes("text/html");
+  if (response.status >= 502 || (response.status === 404 && html))
+    throw new ApiError("Сървърът на клиниката е изключен. Опитайте по-късно.", 0);
   if (!response.ok) {
     let alternatives: string[] = [];
     try {

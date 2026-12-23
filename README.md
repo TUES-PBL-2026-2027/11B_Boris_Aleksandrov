@@ -49,6 +49,14 @@
 ./scripts/voice.sh off  ~/Documents/GitHub/callnine/.env
 ```
 
+Публичният сайт <https://app.callnine.eu> е във Vercel, а API-то и базата му работят на лаптопа. Включва се и се изключва с двоен клик върху `scripts/live.command` или от терминала:
+
+```sh
+./scripts/live.command on       # тунел към лаптопа и нов адрес във Vercel (около минута)
+./scripts/live.command status
+./scripts/live.command off      # сайтът вече не стига до лаптопа
+```
+
 [Разполагане на Linux VM](docs/deployment.md)
 
 ## SMS напомняния
