@@ -153,6 +153,7 @@ const messages: Record<number, string> = {
   404: "Записът не е намерен. Може би вече е променен.",
   409: "Не може: записът е свързан с други данни.",
 };
+const READ_TIMEOUT_MS = 10_000;
 const serverOff = "Сървърът на клиниката е изключен. Опитайте по-късно.";
 export function api<T>(key: string, path: string): Promise<T>;
 export function api(
@@ -179,7 +180,7 @@ export async function api(
       },
       body: data === undefined ? undefined : JSON.stringify(data),
       // Reads only: a change that is cut off may still have been saved.
-      signal: method === "GET" ? AbortSignal.timeout(10_000) : undefined,
+      signal: method === "GET" ? AbortSignal.timeout(READ_TIMEOUT_MS) : undefined,
     });
   } catch (e) {
     if (e instanceof DOMException && e.name === "TimeoutError") throw new ApiError(serverOff, 0);
