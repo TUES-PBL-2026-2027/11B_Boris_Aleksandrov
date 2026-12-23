@@ -20,7 +20,12 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
-/** Addresses for patients on the website. No sign-in. */
+/**
+ * The waiter for patients on the website. They do not sign in.
+ *
+ * A controller is a waiter: it takes the order, gives it to the kitchen (a service) and
+ * brings the plate back.
+ */
 @RestController
 @RequestMapping("/api/public")
 class PublicController {

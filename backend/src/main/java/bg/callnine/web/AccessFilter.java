@@ -20,8 +20,8 @@ import java.util.Optional;
 import java.util.Set;
 
 /**
- * Decides who may call which address, before any controller runs. Staff sign in with HTTP Basic;
- * the phone assistant sends a shared secret.
+ * The guard at the gate. Every request passes here first, before any controller.
+ * Staff show an e-mail and a password (HTTP Basic). The phone assistant says a secret word.
  */
 @Component
 class AccessFilter extends OncePerRequestFilter {
@@ -73,6 +73,7 @@ class AccessFilter extends OncePerRequestFilter {
         return HttpServletResponse.SC_UNAUTHORIZED;
     }
 
+    /** 401 means "I do not know you". 403 means "I know you, but you may not do this". */
     private int checkStaff(HttpServletRequest request) {
         Optional<Integer> employee = signIn(request.getHeader(HttpHeaders.AUTHORIZATION));
         if (employee.isEmpty()) return HttpServletResponse.SC_UNAUTHORIZED;

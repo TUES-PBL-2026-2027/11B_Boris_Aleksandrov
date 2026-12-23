@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.RestController;
 import java.io.IOException;
 import java.time.Instant;
 
-/** Receives a message from ElevenLabs after each phone call. */
+/** The letterbox. After each phone call ElevenLabs drops a letter here that says how it went. */
 @RestController
 class CallWebhook {
     private static final String CALL_FINISHED = "post_call_transcription";

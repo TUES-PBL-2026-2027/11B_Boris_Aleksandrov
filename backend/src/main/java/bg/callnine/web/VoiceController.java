@@ -20,7 +20,12 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Map;
 
-/** Addresses for the phone assistant: one per tool in voice/tools.json. */
+/**
+ * The waiter for the phone assistant: one address for each tool in voice/tools.json.
+ *
+ * A controller is a waiter: it takes the order, gives it to the kitchen (a service) and
+ * brings the plate back.
+ */
 @RestController
 @RequestMapping("/api/voice")
 class VoiceController {

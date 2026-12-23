@@ -4,7 +4,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.scheduling.annotation.EnableScheduling;
 
-/** Starts the server. */
+/** The power button. Spring finds our classes, makes one object of each and connects them. */
 @SpringBootApplication
 @EnableScheduling
 public class Application {

@@ -5,7 +5,10 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 
-/** Changes appointments. The website, the phone assistant and the staff all come through here. */
+/**
+ * The appointment book. The website, the phone assistant and the staff all write in it through this class,
+ * so everyone follows the same rules.
+ */
 @Service
 public class BookingService {
     private static final int MAX_NAME_LENGTH = 100;
@@ -29,17 +32,23 @@ public class BookingService {
         this.references = references;
     }
 
+    /** All or nothing (@Transactional): if one step fails, it is as if none of them happened. */
     @Transactional
     public Receipt book(BookingRequest request) {
+        // 1. Clean what was typed, or refuse it.
         String name = Input.text(request.name(), MAX_NAME_LENGTH);
         String phone = Input.phone(request.phone());
+        // 2. Close the door, so only one person books at a time. It opens when the method ends.
         clinic.lock();
+        // 3. Is the time still free? If not, this line stops everything and offers other times.
         TimeRange time =
                 availability.requireFree(request.doctorId(), request.treatmentId(), request.start());
-        // A patient is known by phone number; a new number becomes a new patient.
+        // 4. A patient is known by phone number; a new number becomes a new patient.
         int patientId = patients.findByPhone(phone).orElseGet(() -> patients.add(name, phone));
+        // 5. Some clinics want to say "yes" by hand first. Then the visit waits.
         AppointmentStatus status =
                 clinic.requiresConfirmation() ? AppointmentStatus.PENDING : AppointmentStatus.CONFIRMED;
+        // 6. Write it in the book under a new code.
         String reference = references.next();
         appointments.add(
                 new NewAppointment(

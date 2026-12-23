@@ -7,7 +7,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Addresses for the clinic's own settings. */
+/**
+ * The waiter for the clinic's own settings.
+ *
+ * A controller is a waiter: it takes the order, gives it to the kitchen (a service) and
+ * brings the plate back.
+ */
 @RestController
 @RequestMapping("/api/staff")
 class ClinicController {

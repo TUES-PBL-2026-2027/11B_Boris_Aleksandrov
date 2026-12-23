@@ -5,7 +5,7 @@ import org.springframework.stereotype.Service;
 
 import java.util.Optional;
 
-/** Checks who is signing in. */
+/** Checks who is signing in. We never keep the password, only its fingerprint (a hash). */
 @Service
 public class LoginService {
     private final EmployeeRepository employees;

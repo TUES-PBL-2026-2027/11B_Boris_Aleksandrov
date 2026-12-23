@@ -14,7 +14,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.time.LocalTime;
 
-/** Addresses for doctors with their weekly schedule. */
+/**
+ * The waiter for doctors and their weekly schedule.
+ *
+ * A controller is a waiter: it takes the order, gives it to the kitchen (a service) and
+ * brings the plate back.
+ */
 @RestController
 @RequestMapping("/api/staff")
 class DoctorController {

@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
 
-/** Tells Docker whether the server works. */
+/** Answers one question: "Are you well?" Docker and Kubernetes ask it every few seconds. */
 @RestController
 class HealthController {
     private final ScreenQueries queries;

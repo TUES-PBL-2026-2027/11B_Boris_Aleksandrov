@@ -4,7 +4,7 @@ import org.springframework.stereotype.Component;
 
 import java.security.SecureRandom;
 
-/** Makes the 10-digit code a patient uses to change a visit. */
+/** Makes the 10-digit code of a visit. It is like a cloakroom ticket: whoever has it gets the coat. */
 @Component
 public class ReferenceGenerator {
     private static final long SMALLEST = 1_000_000_000L;

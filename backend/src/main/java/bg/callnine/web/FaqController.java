@@ -9,7 +9,12 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-/** Addresses for the questions the phone assistant can answer. */
+/**
+ * The waiter for the questions the phone assistant can answer.
+ *
+ * A controller is a waiter: it takes the order, gives it to the kitchen (a service) and
+ * brings the plate back.
+ */
 @RestController
 @RequestMapping("/api/staff/records/faq")
 class FaqController {

@@ -3,7 +3,7 @@ package bg.callnine.logic;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** The chosen time is not free. Carries a few other times to offer. The web layer answers 409. */
+/** "Someone was faster." Carries a few other free times to offer. The web layer answers 409. */
 public class SlotTakenException extends RuntimeException {
     private static final int MAX_ALTERNATIVES = 3;
     private final List<LocalDateTime> alternatives;

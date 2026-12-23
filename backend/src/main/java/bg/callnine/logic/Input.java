@@ -1,6 +1,6 @@
 package bg.callnine.logic;
 
-/** Cleans text that people type, or refuses it. */
+/** The doormat: text that people type is wiped clean here, or it does not come in. */
 public final class Input {
     private static final int MAX_PHONE_LENGTH = 40;
     private static final int MAX_EMAIL_LENGTH = 254;

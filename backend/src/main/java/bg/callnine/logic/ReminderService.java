@@ -9,7 +9,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 
-/** Sends one SMS reminder for each confirmed visit in the next 24 hours. */
+/** The alarm clock. Every 5 minutes it looks for confirmed visits in the next 24 hours and sends one SMS. */
 @Service
 public class ReminderService {
     private static final Logger log = LoggerFactory.getLogger(ReminderService.class);

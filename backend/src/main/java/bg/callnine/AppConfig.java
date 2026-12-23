@@ -12,7 +12,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import java.time.Clock;
 import java.time.ZoneId;
 
-/** Creates the shared objects that Spring passes to the constructors. */
+/** The toolbox. Makes the shared tools once, and Spring hands them to whoever asks in its constructor. */
 @Configuration
 class AppConfig {
     /** A bean, so the tests can stop the time. */

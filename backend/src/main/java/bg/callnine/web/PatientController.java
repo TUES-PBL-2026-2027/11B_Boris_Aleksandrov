@@ -13,7 +13,12 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.Map;
 
-/** Addresses for the patient list. */
+/**
+ * The waiter for the patient list.
+ *
+ * A controller is a waiter: it takes the order, gives it to the kitchen (a service) and
+ * brings the plate back.
+ */
 @RestController
 @RequestMapping("/api/staff")
 class PatientController {

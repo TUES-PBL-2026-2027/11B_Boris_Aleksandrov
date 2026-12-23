@@ -8,7 +8,10 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** Extra rules for patients who book on the website without signing in. */
+/**
+ * Extra rules for patients on the website. We do not know who they are, so we check more.
+ * The booking itself is still done by BookingService.
+ */
 @Service
 public class OnlineBookingService {
     private static final int MAX_DAYS_AHEAD = 90;
@@ -74,6 +77,7 @@ public class OnlineBookingService {
         return bookings.cancelForPatient(checkReference(reference), phone);
     }
 
+    /** The first doctor who is free then. If nobody is, offers the other free times of that day. */
     private int freeDoctor(OnlineBookingRequest request) {
         LocalDate day = request.start().toLocalDate();
         List<Integer> doctors = doctors(request.treatmentId(), request.doctorId());
@@ -91,6 +95,7 @@ public class OnlineBookingService {
                 .toList();
     }
 
+    /** The chosen doctor, or everyone who does this treatment when nobody is chosen. */
     private List<Integer> doctors(int treatmentId, Integer chosen) {
         List<Integer> doctors = schedule.doctorsFor(treatmentId);
         if (chosen == null) return doctors;

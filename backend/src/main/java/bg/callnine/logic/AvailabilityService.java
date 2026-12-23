@@ -70,6 +70,7 @@ public class AvailabilityService {
                 schedule.workingHours(doctorId, day), busy, minutes, LocalDateTime.now(clock));
     }
 
+    /** How long the treatment takes. Not found when this doctor does not do it. */
     private int minutes(int doctorId, int treatmentId) {
         return schedule.treatmentMinutes(doctorId, treatmentId).orElseThrow(NotFoundException::new);
     }

@@ -4,7 +4,10 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
 
-/** Stores appointments. The logic does not know whether that is PostgreSQL or a list in memory. */
+/**
+ * A list of wishes: what the rules need from the place where visits are kept (Repository pattern).
+ * Real life uses PostgreSQL and the tests use a list in memory. The rules cannot tell.
+ */
 public interface AppointmentRepository {
     /** The time taken by active visits. */
     List<TimeRange> busyTimes(int doctorId, LocalDate day);

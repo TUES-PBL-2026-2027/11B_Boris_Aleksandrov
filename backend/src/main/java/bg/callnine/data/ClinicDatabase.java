@@ -5,7 +5,7 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.core.simple.JdbcClient.StatementSpec;
 import org.springframework.stereotype.Component;
 
-/** Starts every SQL statement with the clinic's id already filled in as :clinic. */
+/** The only door to the database. It fills in the clinic's number as :clinic in every SQL statement. */
 @Component
 class ClinicDatabase {
     private final JdbcClient jdbc;

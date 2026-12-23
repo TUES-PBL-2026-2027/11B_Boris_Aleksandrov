@@ -16,7 +16,10 @@ import java.util.regex.Pattern;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
-/** Proves that a finished-call message really comes from ElevenLabs. */
+/**
+ * Checks the wax seal on a letter. Only ElevenLabs and we know the secret, so only ElevenLabs can make
+ * the right seal. A changed letter or a wrong seal goes in the bin.
+ */
 @Component
 class WebhookSignature {
     private static final String ALGORITHM = "HmacSHA256";
@@ -43,6 +46,7 @@ class WebhookSignature {
         return MessageDigest.isEqual(sign(time, body), HexFormat.of().parseHex(parts.group(2)));
     }
 
+    /** Makes the seal from the secret, the time and the letter. Change one character and it is different. */
     private byte[] sign(String time, byte[] body) {
         try {
             Mac mac = Mac.getInstance(ALGORITHM);

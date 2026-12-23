@@ -12,7 +12,10 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.util.Map;
 
-/** Turns exceptions into HTTP answers. */
+/**
+ * The translator of bad news. The rules shout in Java (an exception), and this class turns the shout
+ * into a number the browser knows: 400 your mistake, 404 not found, 409 someone was faster.
+ */
 @RestControllerAdvice
 class ErrorHandler {
     @ExceptionHandler(InvalidInputException.class)

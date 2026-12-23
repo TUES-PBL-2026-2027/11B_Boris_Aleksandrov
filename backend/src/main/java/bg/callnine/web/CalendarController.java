@@ -23,7 +23,12 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 
-/** Addresses behind the staff calendar. */
+/**
+ * The waiter for the staff calendar.
+ *
+ * A controller is a waiter: it takes the order, gives it to the kitchen (a service) and
+ * brings the plate back.
+ */
 @RestController
 @RequestMapping("/api/staff")
 class CalendarController {
