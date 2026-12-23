@@ -1,4 +1,5 @@
-# The local cluster: one node in Docker. http://localhost:8090 leads to the gateway's NodePort.
+# A toy Kubernetes on your own laptop: one pretend computer (a node) inside Docker.
+# Opening http://localhost:8090 knocks on door 30080 of that computer.
 kind: Cluster
 apiVersion: kind.x-k8s.io/v1alpha4
 name: callnine

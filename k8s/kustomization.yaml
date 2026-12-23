@@ -1,4 +1,5 @@
-# Everything in the cluster except the Secret, which infrastructure/k8s.sh creates from .env.school.
+# The shopping list: every file Kubernetes must read. The Secret is not on it, because
+# infrastructure/k8s.sh makes it from .env.school.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
 namespace: callnine

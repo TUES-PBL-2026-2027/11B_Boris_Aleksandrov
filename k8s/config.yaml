@@ -1,4 +1,4 @@
-# Settings that are not secret. Passwords are in the Secret callnine-secrets.
+# ConfigMap: a sticky note with settings anyone may read. Passwords are not here, but in the Secret.
 apiVersion: v1
 kind: ConfigMap
 metadata:

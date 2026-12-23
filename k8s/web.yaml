@@ -1,3 +1,6 @@
+# The website: the pages people see.
+
+# Service: a phone number that never changes. Pods come and go, but "web" always reaches a working one.
 apiVersion: v1
 kind: Service
 metadata:
@@ -9,24 +12,29 @@ spec:
   ports:
     - port: 3000
 ---
+# Deployment: a boss who keeps the right number of copies running and swaps them for new versions.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: web
 spec:
+  # Two copies: if one falls over, the other still answers.
   replicas: 2
   selector:
     matchLabels:
       app: web
   strategy:
     rollingUpdate:
+      # The old pod stops only after the new one is ready.
       maxUnavailable: 0
       maxSurge: 1
+  # The recipe for one pod.
   template:
     metadata:
       labels:
         app: web
     spec:
+      # The key that lets Kubernetes download our images from GitHub.
       imagePullSecrets:
         - name: ghcr
       containers:
@@ -38,21 +46,25 @@ spec:
             # Kubernetes sets HOSTNAME to the pod's name, and Next.js would listen only there.
             - name: HOSTNAME
               value: 0.0.0.0
-          # New requests stop coming a moment after the pod is told to stop, so it waits for that.
+          # Before leaving, wait 5 seconds, so nobody who is still on the way finds a closed door.
           lifecycle:
             preStop:
               sleep: { seconds: 5 }
+          # Question 1: "Can you work now?" No means no visitors, but no restart.
           readinessProbe:
             httpGet: { path: /, port: 3000 }
             timeoutSeconds: 3
+          # Question 2: "Are you alive?" No means it is restarted.
           livenessProbe:
             tcpSocket: { port: 3000 }
             initialDelaySeconds: 10
+          # Not the all-powerful user "root", so a break-in can do less harm.
           securityContext:
             runAsNonRoot: true
             # The user "node" of the image; Kubernetes needs its number.
             runAsUser: 1000
             allowPrivilegeEscalation: false
+          # requests: what it is promised. limits: more memory than this and it is restarted.
           resources:
             requests: { cpu: 50m, memory: 96Mi }
             limits: { memory: 384Mi }

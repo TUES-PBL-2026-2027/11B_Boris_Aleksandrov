@@ -1,4 +1,7 @@
-# The disk is a folder on the node. It outlives the pod, and Retain keeps it even without the claim.
+# The database: the notebook where everything is written down.
+
+# PersistentVolume: the drawer. It stays when the pod is gone, so the notebook is not lost.
+# Retain: never empty the drawer by itself.
 apiVersion: v1
 kind: PersistentVolume
 metadata:
@@ -13,6 +16,7 @@ spec:
     path: /var/lib/callnine-db
     type: DirectoryOrCreate
 ---
+# PersistentVolumeClaim: the note "I need a drawer with 1 GB". The pod knows only this note.
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
@@ -25,6 +29,8 @@ spec:
     requests:
       storage: 1Gi
 ---
+# Service: a phone number that never changes. Pods come and go, but "db" always reaches a working one.
+# ClusterIP: works only inside the cluster. Nobody outside can call the database.
 apiVersion: v1
 kind: Service
 metadata:
@@ -36,6 +42,8 @@ spec:
   ports:
     - port: 5432
 ---
+# StatefulSet: like a Deployment, but the pod always has the same name, db-0, and the old one must be
+# gone before a new one starts. Two pods writing in one notebook would ruin it.
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
@@ -62,6 +70,7 @@ spec:
             - configMapRef:
                 name: callnine-config
           env:
+            # The password comes from the Secret. It is never written here.
             - name: POSTGRES_PASSWORD
               valueFrom:
                 secretKeyRef:
@@ -70,13 +79,16 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /var/lib/postgresql/data
+          # "Can you work now?" No means nobody is sent here yet.
           readinessProbe:
             exec:
               command: [sh, -c, 'pg_isready -h 127.0.0.1 -U "$POSTGRES_USER" -d "$POSTGRES_DB"']
             periodSeconds: 5
+          # requests: what it is promised. limits: more memory than this and it is restarted.
           resources:
             requests: { cpu: 100m, memory: 128Mi }
             limits: { memory: 512Mi }
+      # Opens the drawer. PostgreSQL writes in it at the path above.
       volumes:
         - name: data
           persistentVolumeClaim:
