@@ -13,11 +13,17 @@ type Props = {
   onPick: (start: string) => void;
 };
 
+const BOOKING_DAYS = 90; // the server accepts the same
+const SEARCH_DAYS = 42;
+const SUGGESTIONS = 3;
+const DAYS_AT_ONCE = 6; // parallel requests, so the server is not flooded
+const ONE_COLUMN_WIDTH = 800;
+
 // Next free times, a month calendar and the times of the chosen day. Shared by /book and /visit.
 // Mount it with key={service:practitioner}: its cache lives as long as it is on screen.
 export default function SlotPicker({ service, practitioner, day, skip = null, onDay, onPick }: Props) {
   const now = today();
-  const last = addDays(now, 90);
+  const last = addDays(now, BOOKING_DAYS);
   const [slots, setSlots] = useState<Record<string, string[] | undefined>>({});
   const [chips, setChips] = useState<string[]>([]);
   const [scanning, setScanning] = useState(true);
@@ -41,9 +47,9 @@ export default function SlotPicker({ service, practitioner, day, skip = null, on
     let off = false;
     (async () => {
       const found: string[] = [];
-      for (let i = 0; i < 42 && found.length < 3 && !off; i += 6) {
-        const lists = await Promise.all(Array.from({ length: 6 }, (_, k) => load(addDays(now, i + k))));
-        for (const l of lists) if (l[0] && found.length < 3) found.push(l[0]);
+      for (let i = 0; i < SEARCH_DAYS && found.length < SUGGESTIONS && !off; i += DAYS_AT_ONCE) {
+        const lists = await Promise.all(Array.from({ length: DAYS_AT_ONCE }, (_, k) => load(addDays(now, i + k))));
+        for (const l of lists) if (l[0] && found.length < SUGGESTIONS) found.push(l[0]);
         if (!off) setChips([...found]);
       }
       if (!off) setScanning(false);
@@ -51,11 +57,11 @@ export default function SlotPicker({ service, practitioner, day, skip = null, on
     return () => { off = true; };
   }, [load]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // The calendar asks for the days of the month on screen, six at a time.
+  // The calendar asks for the days of the month on screen, a few at a time.
   const loadMonth = useCallback(async (y: number, m: number) => {
     const days: string[] = [];
     for (let d = `${y}-${pad(m + 1)}-01`; d.slice(0, 7) === `${y}-${pad(m + 1)}`; d = addDays(d, 1)) if (d >= now && d <= last) days.push(d);
-    for (let i = 0; i < days.length; i += 6) await Promise.all(days.slice(i, i + 6).map(load));
+    for (let i = 0; i < days.length; i += DAYS_AT_ONCE) await Promise.all(days.slice(i, i + DAYS_AT_ONCE).map(load));
   }, [load]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const list = day ? slots[day] : undefined;
@@ -64,7 +70,7 @@ export default function SlotPicker({ service, practitioner, day, skip = null, on
   const firstDay = useRef(true);
   useEffect(() => {
     if (firstDay.current) { firstDay.current = false; return; }
-    if (day && innerWidth <= 800) timesRef.current?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    if (day && innerWidth <= ONE_COLUMN_WIDTH) timesRef.current?.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, [day]);
   return (
     <div className="picker">
@@ -76,7 +82,7 @@ export default function SlotPicker({ service, practitioner, day, skip = null, on
               <span>{shortDate(c)}</span><b>{time(c)}</b>
             </button>
           ))}
-          {scanning && chips.length < 3 && Array.from({ length: 3 - chips.length }, (_, n) => <span key={n} className="chip skeleton" aria-hidden="true" />)}
+          {scanning && chips.length < SUGGESTIONS && Array.from({ length: SUGGESTIONS - chips.length }, (_, n) => <span key={n} className="chip skeleton" aria-hidden="true" />)}
         </div>
         {!scanning && chips.length === 0 && <p className="hint">Няма свободни часове в следващите седмици. Опитайте в календара или се обадете в клиниката.</p>}
       </section>
