@@ -1,8 +1,9 @@
--- Demo data for presentations: patients, a filled calendar around today, calls and callback tasks.
+-- Demo data for presentations: staff, patients, a filled calendar around today, calls, tasks and FAQ.
+-- Every person here is invented.
 -- Not a Flyway migration (only V*.sql are), so tests start from an empty schedule.
 -- psql logs in as the database owner, a superuser, so row-level security does not hide rows here.
 -- Run with ./scripts/demo-data.sh. Safe to run again: it removes and rebuilds only its own rows,
--- which are marked by the +35970000 phone prefix and the demo- conversation id.
+-- which are marked by the +35970000 phone prefix, the demo- conversation id and @demo.callnine.local.
 BEGIN;
 -- The clinic works in Sofia time; plain dates and times below are read in it.
 SET LOCAL TIME ZONE 'Europe/Sofia';
@@ -12,15 +13,23 @@ DELETE FROM calls WHERE clinic_id = 1 AND conversation_id LIKE 'demo-%';
 DELETE FROM appointments WHERE clinic_id = 1
   AND patient_id IN (SELECT patient_id FROM patients WHERE clinic_id = 1 AND phone LIKE '+35970000%');
 DELETE FROM patients WHERE clinic_id = 1 AND phone LIKE '+35970000%';
+DELETE FROM employees WHERE clinic_id = 1 AND email LIKE '%@demo.callnine.local';
+
+-- Receptionists who confirmed visits. Nobody can sign in as them: the password is random and forgotten.
+CREATE EXTENSION IF NOT EXISTS pgcrypto;
+INSERT INTO employees (clinic_id, full_name, email, password_hash, role)
+SELECT 1, name, email, crypt(gen_random_uuid()::text, gen_salt('bf', 10)), 'receptionist'
+FROM (VALUES ('Силвия Маркова', 'silvia@demo.callnine.local'),
+             ('Димитър Лазаров', 'dimitar@demo.callnine.local')) AS t(name, email);
 
 INSERT INTO patients (clinic_id, full_name, phone)
 SELECT 1, n, '+35970000' || lpad(i::text, 3, '0')
 FROM unnest(ARRAY[
-  'Maria Georgieva', 'Ivan Popov', 'Elena Nikolova', 'Georgi Dimitrov', 'Sofia Kostova',
-  'Nikolay Todorov', 'Viktoria Angelova', 'Petar Stoyanov', 'Daniela Hristova', 'Kalin Vasilev',
-  'Radostina Ilieva', 'Martin Kolev', 'Teodora Marinova', 'Stefan Petkov', 'Yana Atanasova',
-  'Hristo Ivanov', 'Mila Yordanova', 'Boris Mihaylov', 'Desislava Pavlova', 'Aleksandar Ruse',
-  'Nadezhda Koleva', 'Simeon Genchev', 'Gergana Dobreva', 'Viktor Nenov'
+  'Мария Георгиева', 'Иван Попов', 'Елена Николова', 'Георги Димитров', 'София Костова',
+  'Николай Тодоров', 'Виктория Ангелова', 'Петър Стоянов', 'Даниела Христова', 'Калин Василев',
+  'Радостина Илиева', 'Мартин Колев', 'Теодора Маринова', 'Стефан Петков', 'Яна Атанасова',
+  'Христо Иванов', 'Мила Йорданова', 'Борис Михайлов', 'Десислава Павлова', 'Александър Русев',
+  'Надежда Колева', 'Симеон Генчев', 'Гергана Добрева', 'Виктор Ненов'
 ]) WITH ORDINALITY AS t(n, i);
 
 -- Candidate visits from last week to three weeks ahead. Each doctor gets a day of start times that
@@ -69,24 +78,75 @@ FROM candidates, people
 -- A real booking already in that time wins; the demo visit is skipped.
 ON CONFLICT DO NOTHING;
 
+-- Two out of three confirmed visits were confirmed by a receptionist; the rest were booked directly.
+UPDATE appointments a SET confirmed_by = e.employee_id
+FROM (SELECT employee_id, row_number() OVER (ORDER BY employee_id) - 1 AS n
+      FROM employees WHERE clinic_id = 1 AND email LIKE '%@demo.callnine.local') e
+WHERE a.clinic_id = 1 AND a.status = 'confirmed' AND a.appointment_id % 3 = e.n
+  AND a.patient_id IN (SELECT patient_id FROM patients WHERE clinic_id = 1 AND phone LIKE '+35970000%');
+
+-- A few visits were moved: the old row stays as history, without a code, and the new one points to it.
+DO $$
+DECLARE
+    visit appointments;
+    old_id integer;
+BEGIN
+    FOR visit IN
+        SELECT a.* FROM appointments a JOIN patients p USING (clinic_id, patient_id)
+        WHERE a.clinic_id = 1 AND p.phone LIKE '+35970000%' AND a.status = 'confirmed'
+        ORDER BY a.starts_at LIMIT 5
+    LOOP
+        INSERT INTO appointments (clinic_id, patient_id, practitioner_id, service_id, starts_at, ends_at, status)
+        VALUES (1, visit.patient_id, visit.practitioner_id, visit.service_id,
+                visit.starts_at - interval '7 days', visit.ends_at - interval '7 days', 'rescheduled')
+        RETURNING appointment_id INTO old_id;
+        UPDATE appointments SET rescheduled_from_id = old_id
+        WHERE clinic_id = 1 AND appointment_id = visit.appointment_id;
+    END LOOP;
+END $$;
+
 -- One phone call behind most demo bookings, made one to six days before the visit, never in the future.
 INSERT INTO calls (clinic_id, conversation_id, caller_phone, caller_patient_id, appointment_id,
-                   started_at, ended_at)
+                   started_at, ended_at, summary)
 SELECT 1, 'demo-' || a.appointment_id, p.phone, p.patient_id, a.appointment_id,
-       c.at, c.at + make_interval(secs => 45 + (a.appointment_id * 53) % 240)
+       c.at, c.at + make_interval(secs => 45 + (a.appointment_id * 53) % 240),
+       'Пациентът записа час за „' || s.name || '“ при ' || d.full_name || '.'
 FROM appointments a
+JOIN services s ON s.clinic_id = 1 AND s.service_id = a.service_id
+JOIN practitioners d ON d.clinic_id = 1 AND d.practitioner_id = a.practitioner_id
 JOIN patients p ON p.clinic_id = 1 AND p.patient_id = a.patient_id AND p.phone LIKE '+35970000%'
 CROSS JOIN LATERAL (
   SELECT (a.starts_at::date - (1 + a.appointment_id % 6) + time '07:30'
           + make_interval(mins => (a.appointment_id * 37) % 840))::timestamptz AS at) c
-WHERE a.appointment_id % 4 <> 0 AND c.at < now();
+WHERE a.appointment_id % 4 <> 0 AND a.status <> 'rescheduled' AND c.at < now();
 
-INSERT INTO tasks (clinic_id, kind, callback_phone, description, completed_at) VALUES
-  (1, 'callback', '+35970000002', 'Ivan Popov asks whether a crown can be done in one visit.', NULL),
-  (1, 'callback', '+35970000011', 'Radostina Ilieva wants a price for whitening before booking.', NULL),
-  (1, 'callback', '+35970000016', 'Hristo Ivanov has swelling after an extraction. Call back today.', NULL),
-  (1, 'callback', '+35970000020', 'Aleksandar Ruse needs an invoice for his last cleaning.', now()),
-  (1, 'callback', '+35970000007', 'Viktoria Angelova asked if her daughter can come to the same visit.', now());
+-- Calls that ended with a question instead of a booking. Each one left a task for the staff.
+WITH questions(n, phone, note, done) AS (VALUES
+  (1, '+35970000002', 'Иван Попов пита дали коронка се прави за едно посещение.', false),
+  (2, '+35970000011', 'Радостина Илиева иска цена за избелване, преди да запише час.', false),
+  (3, '+35970000016', 'Христо Иванов има оток след вадене на зъб. Да му се звънне днес.', false),
+  (4, '+35970000020', 'Александър Русев иска фактура за последното почистване.', true),
+  (5, '+35970000007', 'Виктория Ангелова пита дали дъщеря ѝ може да дойде в същия час.', true)),
+question_calls AS (
+  INSERT INTO calls (clinic_id, conversation_id, caller_phone, caller_patient_id, started_at, ended_at, summary)
+  SELECT 1, 'demo-question-' || q.n, q.phone, p.patient_id,
+         now() - make_interval(hours => q.n * 5), now() - make_interval(hours => q.n * 5) + interval '95 seconds', q.note
+  FROM questions q JOIN patients p ON p.clinic_id = 1 AND p.phone = q.phone
+  RETURNING call_id, conversation_id, caller_phone, ended_at)
+INSERT INTO tasks (clinic_id, kind, callback_phone, call_id, description, created_at, completed_at)
+SELECT 1, 'callback', q.phone, c.call_id, q.note, c.ended_at, CASE WHEN q.done THEN now() END
+FROM questions q JOIN question_calls c ON c.conversation_id = 'demo-question-' || q.n;
+
+-- The assistant answers from these. Answers the staff already wrote stay as they are.
+UPDATE faq_items SET question = 'Какво е работното време?',
+       answer = 'От понеделник до петък, от 9:00 до 17:00, с почивка от 12:00 до 13:00.'
+WHERE clinic_id = 1 AND question = 'When are you open?'
+  AND NOT EXISTS (SELECT 1 FROM faq_items WHERE clinic_id = 1 AND question = 'Какво е работното време?');
+INSERT INTO faq_items (clinic_id, question, answer) VALUES
+  (1, 'Как да отменя или преместя час?', 'По телефона или в сайта, с кода от 10 цифри и телефона, с който е записан часът.'),
+  (1, 'Мога ли да платя с карта?', 'Да, приемаме карти и плащане в брой.'),
+  (1, 'Преглеждате ли деца?', 'Да. Детето трябва да дойде с родител или настойник.')
+ON CONFLICT DO NOTHING;
 
 -- Demo numbers are not real patients: mark their visits as reminded so no SMS is ever sent to them.
 UPDATE appointments SET reminded_at = now()
