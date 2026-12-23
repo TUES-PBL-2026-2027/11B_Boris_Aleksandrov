@@ -210,13 +210,14 @@ function Kpi({
   );
 }
 
+const SPACE_ABOVE_NOW = 120; // pixels
 // The schedule card scrolls on its own and opens at the current time.
 function TodayGrid({ children }: { children: React.ReactNode }) {
   const ref = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const box = ref.current,
       line = box?.querySelector<HTMLElement>(".now");
-    if (box && line) box.scrollTop = Math.max(line.offsetTop - 120, 0);
+    if (box && line) box.scrollTop = Math.max(line.offsetTop - SPACE_ABOVE_NOW, 0);
     // Only on first show: later refreshes must not yank the view while someone scrolls.
   }, []);
   return (

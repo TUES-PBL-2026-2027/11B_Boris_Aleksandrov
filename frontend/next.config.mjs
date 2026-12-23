@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 // The landing page imports ../brand and ../locales, so the project root is the repo root.
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-export default {
+const config = {
   output: "standalone",
   poweredByHeader: false,
   turbopack: { root },
@@ -15,3 +15,5 @@ export default {
     return api ? [{ source: "/api/:path*", destination: `${api}/api/:path*` }] : [];
   },
 };
+
+export default config;

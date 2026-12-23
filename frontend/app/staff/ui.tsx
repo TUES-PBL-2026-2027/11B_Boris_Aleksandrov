@@ -139,6 +139,7 @@ export function Skeleton({ rows = 3 }: { rows?: number }) {
   );
 }
 
+const COUNT_MS = 700;
 // A number that rolls from its last value to the new one. Screen readers get the final value.
 export function CountUp({ value }: { value: number }) {
   const [shown, setShown] = useState(0);
@@ -151,7 +152,7 @@ export function CountUp({ value }: { value: number }) {
     const began = performance.now();
     let frame = 0;
     const tick = (t: number) => {
-      const p = Math.min((t - began) / 700, 1);
+      const p = Math.min((t - began) / COUNT_MS, 1);
       // ease-out cubic: fast start, soft landing
       setShown(Math.round(start + (value - start) * (1 - (1 - p) ** 3)));
       if (p < 1) frame = requestAnimationFrame(tick);

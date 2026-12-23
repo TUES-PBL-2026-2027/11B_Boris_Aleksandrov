@@ -15,6 +15,9 @@ import { CallRow } from "./Widgets";
 
 type Now = { day: string; time: string };
 
+// More rows would make typing in the search box slow.
+const MAX_ROWS = 200;
+
 // „Пациенти“: type a name or a phone number, pick a patient, see everything about them.
 export default function Patients({
   patients,
@@ -65,7 +68,7 @@ export default function Patients({
         </Empty>
       ) : (
         <ul className="patientList">
-          {list.slice(0, 200).map((p) => {
+          {list.slice(0, MAX_ROWS).map((p) => {
             const v = next.get(p.id);
             return (
               <li key={p.id} className="enter">
