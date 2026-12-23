@@ -10,6 +10,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.Arrays;
 import java.util.List;
 
 class BookingServiceTest {
@@ -77,6 +78,7 @@ class BookingServiceTest {
                 List.of(AppointmentStatus.RESCHEDULED, AppointmentStatus.CONFIRMED),
                 test.appointments.statuses());
         assertEquals(0, test.appointments.last().movedFromId());
+        assertEquals(Arrays.asList(null, receipt.reference()), test.appointments.references());
     }
 
     @Test

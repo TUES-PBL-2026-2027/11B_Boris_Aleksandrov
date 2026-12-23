@@ -132,9 +132,19 @@ class JdbcAppointmentRepository implements AppointmentRepository {
     }
 
     @Override
-    public void changeStatus(int appointmentId, AppointmentStatus status) {
-        db.sql("update appointments set status=:status where clinic_id=:clinic and appointment_id=:id")
-                .param("status", status.code())
+    public void cancel(int appointmentId) {
+        db.sql("update appointments set status='cancelled' where clinic_id=:clinic and appointment_id=:id")
+                .param("id", appointmentId)
+                .update();
+    }
+
+    @Override
+    public void markRescheduled(int appointmentId) {
+        db.sql(
+                        """
+                        update appointments set status='rescheduled',reference=null
+                        where clinic_id=:clinic and appointment_id=:id
+                        """)
                 .param("id", appointmentId)
                 .update();
     }

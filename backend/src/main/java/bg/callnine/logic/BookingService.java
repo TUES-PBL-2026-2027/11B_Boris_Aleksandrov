@@ -95,12 +95,12 @@ public class BookingService {
         return appointments.findUpcoming(reference).orElseThrow(NotFoundException::new);
     }
 
-    /** The old row stays as history. The new one keeps the code and points back to it. */
+    /** The old row stays as history. The new one takes over the code and points back to it. */
     private Receipt move(
             Appointment old, LocalDateTime start, AppointmentStatus status, Integer confirmedBy) {
         // Freed first, so the visit may move to a time that overlaps its old one.
         // If the new time is taken, the transaction puts the old status back.
-        appointments.changeStatus(old.id(), AppointmentStatus.RESCHEDULED);
+        appointments.markRescheduled(old.id());
         TimeRange time = availability.requireFree(old.doctorId(), old.treatmentId(), start);
         appointments.add(
                 new NewAppointment(
@@ -110,7 +110,7 @@ public class BookingService {
     }
 
     private Receipt cancel(Appointment appointment) {
-        appointments.changeStatus(appointment.id(), AppointmentStatus.CANCELLED);
+        appointments.cancel(appointment.id());
         return new Receipt(appointment.reference(), appointment.start(), AppointmentStatus.CANCELLED);
     }
 }

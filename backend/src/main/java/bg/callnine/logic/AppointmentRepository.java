@@ -18,7 +18,10 @@ public interface AppointmentRepository {
 
     Optional<VisitDetails> findDetails(String reference);
 
-    void changeStatus(int appointmentId, AppointmentStatus status);
+    void cancel(int appointmentId);
+
+    /** The row stays as history and gives up its code, so the new visit can take it. */
+    void markRescheduled(int appointmentId);
 
     /** False when there is no such pending visit. */
     boolean confirm(String reference, int employeeId);

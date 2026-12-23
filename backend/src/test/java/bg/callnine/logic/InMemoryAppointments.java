@@ -23,6 +23,11 @@ class InMemoryAppointments implements AppointmentRepository {
         return rows.stream().map(NewAppointment::status).toList();
     }
 
+    /** The code of every row, oldest first. Null for a visit that was moved. */
+    List<String> references() {
+        return rows.stream().map(NewAppointment::reference).toList();
+    }
+
     NewAppointment last() {
         return rows.getLast();
     }
@@ -38,7 +43,7 @@ class InMemoryAppointments implements AppointmentRepository {
 
     @Override
     public boolean referenceExists(String reference) {
-        return rows.stream().anyMatch(row -> row.reference().equals(reference));
+        return rows.stream().anyMatch(row -> reference.equals(row.reference()));
     }
 
     @Override
@@ -50,7 +55,7 @@ class InMemoryAppointments implements AppointmentRepository {
     public Optional<Appointment> findUpcoming(String reference) {
         for (int id = 0; id < rows.size(); id++) {
             NewAppointment row = rows.get(id);
-            if (row.reference().equals(reference) && ACTIVE.contains(row.status()))
+            if (reference.equals(row.reference()) && ACTIVE.contains(row.status()))
                 return Optional.of(
                         new Appointment(
                                 id, reference, row.patientId(), patients.phone(row.patientId()), row.doctorId(),
@@ -69,15 +74,20 @@ class InMemoryAppointments implements AppointmentRepository {
     }
 
     @Override
-    public void changeStatus(int id, AppointmentStatus status) {
-        replace(id, status, rows.get(id).confirmedBy());
+    public void cancel(int id) {
+        replace(id, rows.get(id).reference(), AppointmentStatus.CANCELLED, rows.get(id).confirmedBy());
+    }
+
+    @Override
+    public void markRescheduled(int id) {
+        replace(id, null, AppointmentStatus.RESCHEDULED, rows.get(id).confirmedBy());
     }
 
     @Override
     public boolean confirm(String reference, int employeeId) {
         Optional<Appointment> pending =
                 findUpcoming(reference).filter(a -> a.status() == AppointmentStatus.PENDING);
-        pending.ifPresent(a -> replace(a.id(), AppointmentStatus.CONFIRMED, employeeId));
+        pending.ifPresent(a -> replace(a.id(), reference, AppointmentStatus.CONFIRMED, employeeId));
         return pending.isPresent();
     }
 
@@ -85,16 +95,16 @@ class InMemoryAppointments implements AppointmentRepository {
     public boolean complete(String reference) {
         Optional<Appointment> confirmed =
                 findUpcoming(reference).filter(a -> a.status() == AppointmentStatus.CONFIRMED);
-        confirmed.ifPresent(a -> changeStatus(a.id(), AppointmentStatus.COMPLETED));
+        confirmed.ifPresent(a -> replace(a.id(), reference, AppointmentStatus.COMPLETED, a.confirmedBy()));
         return confirmed.isPresent();
     }
 
-    private void replace(int id, AppointmentStatus status, Integer confirmedBy) {
+    private void replace(int id, String reference, AppointmentStatus status, Integer confirmedBy) {
         NewAppointment old = rows.get(id);
         rows.set(
                 id,
                 new NewAppointment(
-                        old.reference(), old.patientId(), old.doctorId(), old.treatmentId(),
+                        reference, old.patientId(), old.doctorId(), old.treatmentId(),
                         old.time(), status, confirmedBy, old.movedFromId()));
     }
 }
