@@ -6,7 +6,7 @@
 sequenceDiagram
     actor P as Пациент
     participant E as ElevenLabs агент
-    participant T as Cloudflare тунел
+    participant T as Tailscale Funnel
     participant J as Java API
     participant D as PostgreSQL
     P->>E: Обаждане
@@ -23,7 +23,7 @@ sequenceDiagram
 
 ## Включване с една команда
 
-Учебният стек трябва да работи (`./infrastructure/start.sh`). Нужни са `cloudflared` (`brew install cloudflared`), `jq`, `curl` и `openssl`. Подайте пътя до `.env` на проекта Callnine. Скриптът чете от него само `ELEVENLABS_API_KEY` и `ELEVENLABS_AGENT_ID`.
+Приложението трябва да е включено (`./scripts/callnine.command on`). Нужни са `tailscale` (`brew install tailscale`), `jq`, `curl` и `openssl`. Подайте пътя до `.env` на проекта Callnine. Скриптът чете от него само `ELEVENLABS_API_KEY` и `ELEVENLABS_AGENT_ID`.
 
 ```sh
 ./scripts/voice.sh on   ~/Documents/GitHub/callnine/.env   # агентът и номерът работят с Java API
@@ -33,16 +33,16 @@ sequenceDiagram
 
 `on` прави следното:
 
-1. Пуска безплатен Cloudflare quick tunnel. Той дава публичен HTTPS адрес към `localhost:8080`, който се сменя при всяко пускане.
+1. Взема постоянния публичен HTTPS адрес на лаптопа от Tailscale Funnel (безплатен). `scripts/callnine.command` го отваря и затваря.
 2. Записва секрета `Authorization: Bearer <TOOLS_SHARED_SECRET>` като ElevenLabs secret. Самият секрет е в `.env.school`.
-3. Създава шест инструмента от [voice/tools.json](../voice/tools.json) с адреса на тунела.
+3. Създава шест инструмента от [voice/tools.json](../voice/tools.json) с този адрес.
 4. Създава подписан post-call webhook за историята на обажданията, ако API ключът има право `webhooks_write`.
 5. Сменя промпта на агента с [voice/prompt.bg.md](../voice/prompt.bg.md), инструментите и webhook-а.
 6. Рестартира `api`, за да прочете новите секрети.
 
 При първото пускане оригиналният агент се запазва в `.voice-backup/live-agent.json`. Папката не влиза в git. `off` връща промпта, инструментите, първото изречение и webhook-а от този файл и изтрива създаденото от `on`.
 
-Докато е включено, всички обаждания към номера на Callnine идват в учебната версия. Лаптопът трябва да е включен, а тунелът да работи.
+Докато е включено, всички обаждания към номера на Callnine идват в учебната версия. Лаптопът трябва да е включен, а `scripts/callnine.command status` да показва `Public site: ON`.
 
 ## Инструменти
 
@@ -63,6 +63,6 @@ sequenceDiagram
 
 ## Ако нещо не работи
 
-- `The public link did not answer`: стекът не работи или портът не е 8080. Вижте `.voice-backup/tunnel.log`.
+- `The public link does not answer`: пуснете `./scripts/callnine.command on` и опитайте отново.
 - `WARNING: no call history`: дайте на ElevenLabs API ключа правото `webhooks_write` и пуснете `on` отново.
-- Агентът казва, че няма връзка: тунелът е спрял. Пуснете `on` отново.
+- Агентът казва, че няма връзка: публичната връзка е спряла. Пуснете `./scripts/callnine.command on`.

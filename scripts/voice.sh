@@ -3,7 +3,7 @@
 #   scripts/voice.sh on  ~/Documents/GitHub/callnine/.env   public link + Bulgarian agent on the Java API
 #   scripts/voice.sh off ~/Documents/GitHub/callnine/.env   restore the agent saved in .voice-backup/
 #   scripts/voice.sh test ~/Documents/GitHub/callnine/.env  simulated Bulgarian call that really books
-# Needs: the school stack running (infrastructure/start.sh), cloudflared, jq, curl, openssl.
+# Needs: scripts/callnine.command on (the app and its public link), jq, curl, openssl.
 set -eu
 cd "$(dirname "$0")/.."
 action=${1:?on or off}
@@ -24,7 +24,7 @@ setenv() { # setenv NAME VALUE: replace one line in .env.school
     echo "$1=$2" >> .env.school.new
     mv .env.school.new .env.school
 }
-stop_tunnel() { # only our own tunnel, never other cloudflared processes
+stop_tunnel() { # the Cloudflare tunnel an older version of this script left running
     [ -f "$backup/tunnel.pid" ] && kill "$(cat "$backup/tunnel.pid")" 2>/dev/null || true
     rm -f "$backup/tunnel.pid"
 }
@@ -78,18 +78,11 @@ if [ "$action" = test ]; then
     exit
 fi
 
-# 1. A public HTTPS link to the local gateway (free Cloudflare quick tunnel, new address each start).
+# 1. The permanent public address of this laptop (Tailscale Funnel, opened by scripts/callnine.command).
 stop_tunnel
-nohup cloudflared tunnel --no-autoupdate --url "http://localhost:${SCHOOL_PORT:-8080}" > "$backup/tunnel.log" 2>&1 &
-echo $! > "$backup/tunnel.pid"
-url=""
-for _ in $(seq 60); do
-    url=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' "$backup/tunnel.log" | head -1 || true)
-    [ -n "$url" ] && curl -fsS -o /dev/null "$url/health" 2>/dev/null && break
-    url=""
-    sleep 2
-done
-[ -n "$url" ] || { echo "The public link did not answer; see $backup/tunnel.log" >&2; exit 1; }
+url=https://$(tailscale --socket="$HOME/.local/state/callnine/ts.sock" status --json | jq -r '.Self.DNSName | rtrimstr(".")')
+curl -fsS -m 10 -o /dev/null "$url/health" ||
+    { echo "The public link does not answer. Run scripts/callnine.command on first." >&2; exit 1; }
 
 # 2. The voice tools send "Authorization: Bearer <TOOLS_SHARED_SECRET>", stored as an ElevenLabs secret.
 grep -q '^TOOLS_SHARED_SECRET=.' .env.school || setenv TOOLS_SHARED_SECRET "$(openssl rand -hex 24)"
