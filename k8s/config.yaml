@@ -1,0 +1,13 @@
+# Settings that are not secret. Passwords are in the Secret callnine-secrets.
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: callnine-config
+data:
+  POSTGRES_DB: callnine_school
+  POSTGRES_USER: callnine
+  SCHOOL_JDBC_URL: jdbc:postgresql://db/callnine_school
+  STAFF_USER: staff@callnine.local
+  CLINIC_ID: "1"
+  # Empty: this cluster never sends an SMS. The live site does that.
+  SMS_PROVIDER: ""
