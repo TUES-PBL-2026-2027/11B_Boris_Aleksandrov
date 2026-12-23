@@ -78,8 +78,24 @@ flowchart LR
 GitHub няма достъп до клъстер на лаптоп. Затова на лаптопа работи runner, който сам пита GitHub за задачи.
 
 1. **Първо сигурността.** Хранилището е публично, а runner-ът изпълнява команди на вашия компютър. В GitHub: Settings → Actions → General → „Approval for running fork pull request workflows“ изберете **Require approval for all external contributors**. Не одобрявайте чужди заявки, които променят `.github/workflows`.
-2. Settings → Actions → Runners → **New self-hosted runner** → macOS, ARM64. Изпълнете показаните команди в папка **извън** хранилището, с имената по подразбиране.
-3. Пускайте `./run.sh` само когато искате да разгръщате, и го спирайте след това. Ако е спрян, стъпката `deploy` чака.
+2. **Инсталирайте го**, веднъж, в папка извън хранилището (за Mac с Apple процесор):
+
+   ```sh
+   mkdir -p ~/actions-runner && cd ~/actions-runner
+   gh release download -R actions/runner -p 'actions-runner-osx-arm64-*.tar.gz'
+   tar xzf actions-runner-osx-arm64-*.tar.gz
+   ./config.sh --unattended --name laptop \
+     --url https://github.com/TUES-PBL-2026-2027/11B_Boris_Aleksandrov \
+     --token "$(gh api -X POST repos/TUES-PBL-2026-2027/11B_Boris_Aleksandrov/actions/runners/registration-token --jq .token)"
+   ```
+
+3. **Пускайте го** само когато искате да разгръщате. Прозорецът остава отворен, спира се с Ctrl+C:
+
+   ```sh
+   cd ~/actions-runner && ./run.sh
+   ```
+
+   Готов е, когато пише `Listening for Jobs`. Ако е спрян, стъпката `deploy` чака до 24 часа.
 
 ## Сценарий за защитата
 
