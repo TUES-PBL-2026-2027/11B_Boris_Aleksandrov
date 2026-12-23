@@ -10,6 +10,7 @@ import Skills from "./landing/Skills";
 import Faq from "./landing/Faq";
 import "./landing.css";
 
+// The logo with the name, a link to the top.
 function Brand() {
   return <a className="lp-brand" href="#top" aria-label="CallNine, към началото">
     <Image src={mark} alt="" width={20} height={27} priority unoptimized />
@@ -29,6 +30,7 @@ const platform = [
   { title: "Табло", text: "Днешните часове, новите заявки и пропуснатите обаждания с един поглед.", icon: <><rect x="3" y="3" width="8" height="10" rx="2" /><rect x="13" y="3" width="8" height="6" rx="2" /><rect x="13" y="11" width="8" height="10" rx="2" /><rect x="3" y="15" width="8" height="6" rx="2" /></> },
 ];
 
+// The home page, from top to bottom. Each part is a component in landing/.
 export default function Home() {
   return <div id="top" className="lp">
     <a className="lp-skip" href="#main">Към съдържанието</a>

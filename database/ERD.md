@@ -66,7 +66,7 @@ erDiagram
         text status
         integer confirmed_by FK
         integer rescheduled_from_id FK, UK
-        text reference
+        text reference UK
         timestamptz reminded_at
     }
     calls {

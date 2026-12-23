@@ -1,0 +1,54 @@
+# The front door. Everyone comes in here, and nginx shows them to Java or to the website.
+
+# NodePort: a door that opens to the outside. kind leads http://localhost:8090 to door 30080.
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway
+spec:
+  type: NodePort
+  selector:
+    app: gateway
+  ports:
+    - port: 80
+      nodePort: 30080
+---
+# Deployment: a boss who keeps the right number of copies running.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gateway
+  template:
+    metadata:
+      labels:
+        app: gateway
+    spec:
+      containers:
+        - name: nginx
+          image: nginx:stable-alpine
+          ports:
+            - containerPort: 80
+          volumeMounts:
+            - name: config
+              mountPath: /etc/nginx/conf.d
+          # Before leaving, wait 5 seconds, so nobody who is still on the way finds a closed door.
+          lifecycle:
+            preStop:
+              sleep: { seconds: 5 }
+          # "Can you work now?" No means no visitors.
+          readinessProbe:
+            tcpSocket: { port: 80 }
+          # requests: what it is promised. limits: more memory than this and it is restarted.
+          resources:
+            requests: { cpu: 20m, memory: 16Mi }
+            limits: { memory: 64Mi }
+      # Puts our nginx.conf inside the container as a file.
+      volumes:
+        - name: config
+          configMap:
+            name: gateway-config

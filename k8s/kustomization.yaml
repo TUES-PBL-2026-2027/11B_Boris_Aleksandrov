@@ -1,0 +1,17 @@
+# The shopping list: every file Kubernetes must read. The Secret is not on it, because
+# infrastructure/k8s.sh makes it from .env.school.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: callnine
+resources:
+  - namespace.yaml
+  - config.yaml
+  - db.yaml
+  - api.yaml
+  - web.yaml
+  - gateway.yaml
+configMapGenerator:
+  # The name gets a hash of the file, so changing nginx.conf restarts the gateway.
+  - name: gateway-config
+    files:
+      - default.conf=nginx.conf

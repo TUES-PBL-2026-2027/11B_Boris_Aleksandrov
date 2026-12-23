@@ -8,12 +8,14 @@ export type Catalog = {
 
 export type Receipt = { reference: string; status: "confirmed" | "pending"; start: string; doctor: string; service: string };
 
+// "Someone was faster." Carries other free times to offer.
 export class Taken extends Error {
   constructor(public alternatives: string[]) {
     super("taken");
   }
 }
 
+// The postman: asks the server and turns a bad answer into an error.
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch("/api/public/" + path, init);
   const body = await response.json().catch(() => null);
@@ -22,8 +24,9 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
+const READ_TIMEOUT_MS = 10_000;
 // Reads give up when the clinic's laptop is off. Bookings do not: one that is cut off may still have been saved.
-const read = () => ({ signal: AbortSignal.timeout(10_000) });
+const read = () => ({ signal: AbortSignal.timeout(READ_TIMEOUT_MS) });
 export const getCatalog = () => call<Catalog>("catalog", read());
 
 export const getSlots = (service: number, doctor: number | null, day: string) =>

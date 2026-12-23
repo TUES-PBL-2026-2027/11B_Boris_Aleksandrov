@@ -8,6 +8,7 @@ const stats = [
   { value: 2, label: "Режима на потвърждение" },
 ];
 
+const COUNT_MS = 1200;
 // Numbers are server-rendered final; on view they count up once (skipped with reduced motion).
 export default function Stats() {
   const root = useRef<HTMLElement>(null);
@@ -23,7 +24,7 @@ export default function Stats() {
       seen.disconnect();
       const start = performance.now();
       const tick = (now: number) => {
-        const t = Math.min((now - start) / 1200, 1);
+        const t = Math.min((now - start) / COUNT_MS, 1);
         const eased = 1 - Math.pow(1 - t, 4);
         nums.forEach(n => { n.textContent = String(Math.round(Number(n.dataset.to) * eased)); });
         if (t < 1) frame = requestAnimationFrame(tick);

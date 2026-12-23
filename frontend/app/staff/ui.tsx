@@ -109,6 +109,7 @@ export function Dialog({
   );
 }
 
+// "Nothing here yet", with a picture and a hint.
 export function Empty({
   icon,
   title,
@@ -129,6 +130,7 @@ export function Empty({
   );
 }
 
+// Grey lines that hold the place until the data arrives.
 export function Skeleton({ rows = 3 }: { rows?: number }) {
   return (
     <div className="skeleton" aria-busy="true" aria-label="Зареждане">
@@ -139,6 +141,7 @@ export function Skeleton({ rows = 3 }: { rows?: number }) {
   );
 }
 
+const COUNT_MS = 700;
 // A number that rolls from its last value to the new one. Screen readers get the final value.
 export function CountUp({ value }: { value: number }) {
   const [shown, setShown] = useState(0);
@@ -151,7 +154,7 @@ export function CountUp({ value }: { value: number }) {
     const began = performance.now();
     let frame = 0;
     const tick = (t: number) => {
-      const p = Math.min((t - began) / 700, 1);
+      const p = Math.min((t - began) / COUNT_MS, 1);
       // ease-out cubic: fast start, soft landing
       setShown(Math.round(start + (value - start) * (1 - (1 - p) ** 3)));
       if (p < 1) frame = requestAnimationFrame(tick);
@@ -167,6 +170,7 @@ export function CountUp({ value }: { value: number }) {
   );
 }
 
+// A circle with the first letters of a name.
 export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
   // Same name, same hue: patients are easier to tell apart at a glance.
   let hash = 0;

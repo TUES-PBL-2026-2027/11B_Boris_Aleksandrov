@@ -1,3 +1,4 @@
+# Docker sees nothing (**) except what the lines with ! let in. So passwords and junk stay out.
 **
 !backend
 !backend/src

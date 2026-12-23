@@ -1,0 +1,5 @@
+# Namespace: a labelled box. Everything of ours goes in it and does not mix with other projects.
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: callnine

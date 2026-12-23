@@ -111,6 +111,7 @@ const keys: [string[], string][] = [
   [["Esc"], "Затваря прозорец"],
 ];
 
+// The list of keyboard shortcuts.
 export function Help({ close }: { close: () => void }) {
   return (
     <Dialog title="Клавишни комбинации" onClose={close}>
