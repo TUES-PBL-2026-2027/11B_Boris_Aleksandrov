@@ -103,7 +103,13 @@ GitHub няма достъп до клъстер на лаптоп. Затова
 
 За по-кратки команди: `kubectl config use-context kind-callnine && kubectl config set-context --current --namespace=callnine`
 
-**1. Промяна.** Сменете видим текст, например заглавие в `frontend/app/page.tsx`. После:
+**1. Промяна.** Разгръща се само клонът `main`, затова първо минете на него:
+
+```sh
+git switch main && git pull
+```
+
+Сменете видим текст, например заглавие в `frontend/app/page.tsx`. После:
 
 ```sh
 git commit -am "Change the headline" && git push
@@ -136,6 +142,12 @@ kubectl delete pod db-0
 kubectl wait --for=condition=ready pod/db-0 --timeout=60s
 kubectl exec db-0 -- psql -U callnine -d callnine_school -c "select count(*) from appointments"
 kubectl get pv,pvc
+```
+
+**Ако `publish` се провали с `429 Too Many Requests`:** Maven Central, „магазинът“ за Java библиотеки, временно отказва. Кодът е наред. Повторете само провалената част:
+
+```sh
+gh run rerun --failed "$(gh run list -b main -L 1 --json databaseId --jq '.[0].databaseId')"
 ```
 
 **Ако нещо се счупи:** `kubectl get pods` показва състоянието, `kubectl describe pod <име>` причината (най-долу, Events), а `kubectl logs <име> --previous` последните думи на спрял контейнер. `kubectl rollout undo deployment/api` връща предишната версия.
