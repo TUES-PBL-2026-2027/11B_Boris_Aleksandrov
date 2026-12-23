@@ -132,6 +132,9 @@ await ok("staff/clinic", { name: "Test Clinic", onboarded: true });
 const named = await ok("staff/catalog");
 assert.equal(named.clinic.name, "Test Clinic");
 assert.equal(named.clinic.onboarded, true);
+await ok("staff/clinic", { name: "Test Clinic", onboarded: false });
+assert.equal((await ok("staff/catalog")).clinic.onboarded, false);
+await ok("staff/clinic", { name: "Test Clinic", onboarded: true });
 const week = await ok(`staff/day?day=${day}&days=7`);
 assert.ok(week.length > 0 && week.every((v) => v.date >= day));
 const now = Math.floor(Date.now() / 1000);
@@ -212,6 +215,11 @@ assert.equal(wrongCode.status, 404);
 assert.equal((await request("public/visit", { reference: "12", phone: key.phone }, {})).status, 400);
 assert.equal((await request("public/move", { ...key, phone: "0888 555 124", start: mine.at(-1) }, {})).status, 404);
 assert.equal((await request("public/move", key, {})).status, 400);
+// A move to a taken time is refused, and the database puts the old visit back.
+const neighbour = await request("public/book", { ...visitor, start: mine[0], phone: "0888 555 999" }, {});
+assert.equal(neighbour.status, 201);
+assert.equal((await request("public/move", { ...key, start: mine[0] }, {})).status, 409);
+assert.equal((await request("public/visit", key, {})).body.start, made.body.start.slice(0, 19));
 // Move keeps the code and changes the time; the old time is free again.
 const target = mine.at(-1);
 const shifted = await request("public/move", { ...key, start: target }, {});
