@@ -9,9 +9,10 @@ export default {
   poweredByHeader: false,
   turbopack: { root },
   outputFileTracingRoot: root,
-  // In Docker nginx sends /api to the Java service. In dev, and on Vercel (API_URL, set by scripts/live.command), we do it here.
+  // In production nginx sends /api to the Java service; in dev we do it here.
   async rewrites() {
-    const api = process.env.API_URL ?? (process.env.NODE_ENV === "development" ? "http://127.0.0.1:8080" : "");
-    return api ? [{ source: "/api/:path*", destination: `${api}/api/:path*` }] : [];
+    return process.env.NODE_ENV === "development"
+      ? [{ source: "/api/:path*", destination: "http://127.0.0.1:8080/api/:path*" }]
+      : [];
   },
 };

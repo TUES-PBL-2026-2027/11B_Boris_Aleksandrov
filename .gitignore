@@ -11,4 +11,3 @@ frontend/public/.taste-skill/
 *.tsbuildinfo
 tests/node_modules/
 .voice-backup/
-.live/
