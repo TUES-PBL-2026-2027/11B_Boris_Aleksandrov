@@ -10,6 +10,7 @@ import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
 
+/** Do we open only letters with a real and fresh seal? */
 class WebhookSignatureTest {
     private static final long SIGNED_AT = 1_700_000_000;
     private static final byte[] BODY = "{\"a\":1}".getBytes(StandardCharsets.UTF_8);

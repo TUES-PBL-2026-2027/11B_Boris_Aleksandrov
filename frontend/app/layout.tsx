@@ -3,9 +3,8 @@ import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import "./system.css";
 
-// Self-hosted because next/font/google only ships Plus Jakarta Sans as
-// cyrillic-ext, which lacks basic Cyrillic (U+0400-045F). These files are the
-// Google Fonts build cut to Latin, Latin-1/Extended-A, Cyrillic and punctuation.
+// The font is in our own folder, because the ready-made way (next/font/google) brings it without the
+// ordinary Bulgarian letters. The files keep only the letters we need, so they load fast.
 const jakarta = localFont({
   src: [
     { path: "../public/fonts/plus-jakarta-sans-500.woff2", weight: "500" },

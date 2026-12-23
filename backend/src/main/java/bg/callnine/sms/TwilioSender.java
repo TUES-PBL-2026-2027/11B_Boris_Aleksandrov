@@ -3,7 +3,7 @@ package bg.callnine.sms;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
-/** Sends through Twilio. */
+/** The postman from the company Twilio. It wants the message as a filled-in form, not as JSON. */
 class TwilioSender extends HttpSmsSender {
     private static final String URL = "https://api.twilio.com/2010-04-01/Accounts/%s/Messages.json";
 

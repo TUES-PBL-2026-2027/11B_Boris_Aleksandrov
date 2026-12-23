@@ -4,7 +4,7 @@ import bg.callnine.logic.TaskRepository;
 
 import org.springframework.stereotype.Repository;
 
-/** Stores staff tasks in PostgreSQL. */
+/** The storekeeper of the to-do list, for example "call this patient back". It is in PostgreSQL. */
 @Repository
 class JdbcTaskRepository implements TaskRepository {
     private final ClinicDatabase db;

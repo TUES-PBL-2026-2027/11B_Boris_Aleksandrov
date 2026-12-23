@@ -2,7 +2,10 @@ package bg.callnine.sms;
 
 import bg.callnine.logic.SmsSender;
 
-/** What every provider on the internet shares. A subclass only writes the message in its own format. */
+/**
+ * What all postmen do the same way: carry the letter to the provider's address.
+ * Each one below it (a subclass) only writes the letter in the form his provider wants.
+ */
 abstract class HttpSmsSender implements SmsSender {
     private final SmsHttp http;
     private final String url;

@@ -7,7 +7,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
-/** Stores employees in PostgreSQL. */
+/** The storekeeper of the people who can sign in. PostgreSQL has no passwords, only their fingerprints. */
 @Repository
 class JdbcEmployeeRepository implements EmployeeRepository {
     private final ClinicDatabase db;

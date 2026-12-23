@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 import java.time.LocalDateTime;
 import java.util.List;
 
-/** Finds visits without a reminder in PostgreSQL. */
+/** Finds the visits that still wait for an SMS and ticks them off, so nobody gets two. */
 @Repository
 class JdbcReminderRepository implements ReminderRepository {
     private static final int BATCH_SIZE = 50;

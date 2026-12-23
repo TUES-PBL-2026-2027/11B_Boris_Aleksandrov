@@ -5,7 +5,10 @@ import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.jdbc.core.simple.JdbcClient.StatementSpec;
 import org.springframework.stereotype.Component;
 
-/** The only door to the database. It fills in the clinic's number as :clinic in every SQL statement. */
+/**
+ * The only door to the storeroom (the database). It writes the clinic's number, :clinic, on every request,
+ * so nobody can forget it and see the shelves of another clinic.
+ */
 @Component
 class ClinicDatabase {
     private final JdbcClient jdbc;

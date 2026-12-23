@@ -1,7 +1,7 @@
 import { ReactNode, useEffect, useRef, useState } from "react";
 import { initials } from "../data";
 
-// Small stroke icons, drawn inline so the app needs no icon package.
+// Small icons drawn with lines, so the app needs no icon package.
 const paths: Record<string, string> = {
   home: "M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z",
   today: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M12 13v3l2 1",
@@ -50,7 +50,8 @@ export function Icon({ name, size = 20 }: { name: string; size?: number }) {
   );
 }
 
-// A native modal <dialog>: the browser keeps focus inside and makes the page behind inert.
+// A window on top of the page. The browser's own <dialog> does the hard part: the keyboard stays inside
+// and the page behind cannot be clicked.
 // Esc closes it, and focus goes back to the button that opened it.
 export function Dialog({
   title,

@@ -10,6 +10,7 @@ import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 
 import java.util.Optional;
 
+/** Can only the right email with the right password come in? */
 class LoginServiceTest {
     private static final int FASTEST = 4;
     private static final String PASSWORD = "correct horse";

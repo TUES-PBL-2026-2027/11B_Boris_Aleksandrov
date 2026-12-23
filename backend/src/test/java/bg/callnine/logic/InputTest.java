@@ -8,6 +8,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 
+/** Does the doormat work? Good text comes in clean and bad text stays out. */
 class InputTest {
     @ParameterizedTest
     @ValueSource(strings = {"0888 000 123", "00359 888 000 123", "+359888000123", " (0888) 000-123 "})

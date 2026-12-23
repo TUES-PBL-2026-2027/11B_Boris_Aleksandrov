@@ -8,7 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
-/** Chooses the SMS provider named in SMS_PROVIDER. The only place that knows them all. */
+/** Hires one postman, the one named in SMS_PROVIDER. The only place that knows them all. */
 @Configuration
 class SmsConfig {
     @Bean

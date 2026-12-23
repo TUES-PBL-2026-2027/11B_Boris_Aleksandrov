@@ -10,7 +10,7 @@ const questions = [
   ["Ако пациентът предпочита да говори с човек?", "Асистентът оставя телефон и кратко резюме в „Обаждания“. Екипът вижда отворената задача и я приключва, след като върне обаждането."],
 ];
 
-// Accordion: native buttons with aria-expanded; the panel opens by animating grid rows 0fr to 1fr.
+// Questions like drawers: a click opens the answer. aria-expanded tells a screen reader if it is open.
 export default function Faq() {
   const [open, setOpen] = useState(0);
   return <section id="faq" className="lp-section lp-faq" aria-labelledby="faq-title">

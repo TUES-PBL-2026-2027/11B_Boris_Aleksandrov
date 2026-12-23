@@ -8,7 +8,7 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalTime;
 
-/** Stores doctors with their weekly schedule in PostgreSQL. */
+/** The storekeeper of doctors: who they are, when they work and what they treat. It is all in PostgreSQL. */
 @Repository
 class JdbcDoctorRepository implements DoctorRepository {
     private final ClinicDatabase db;

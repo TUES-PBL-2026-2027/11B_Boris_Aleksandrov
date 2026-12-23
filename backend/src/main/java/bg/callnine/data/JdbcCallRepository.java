@@ -5,7 +5,7 @@ import bg.callnine.logic.FinishedCall;
 
 import org.springframework.stereotype.Repository;
 
-/** Stores phone calls in PostgreSQL. */
+/** The storekeeper of phone calls: writes in PostgreSQL what was said and how it ended. */
 @Repository
 class JdbcCallRepository implements CallRepository {
     private final ClinicDatabase db;

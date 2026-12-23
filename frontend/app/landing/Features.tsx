@@ -45,7 +45,8 @@ const features: { title: string; text: string; visual: ReactNode }[] = [
   },
 ];
 
-// Numbered list; on wide screens the visual on the right is sticky and follows the item in the middle of the viewport.
+// A numbered list. On a wide screen the picture on the right stays in place and changes to match the
+// item in the middle of the screen.
 export default function Features() {
   const [active, setActive] = useState(0);
   const items = useRef<(HTMLLIElement | null)[]>([]);

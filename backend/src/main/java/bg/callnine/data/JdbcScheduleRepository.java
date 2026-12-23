@@ -11,7 +11,7 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.Optional;
 
-/** Reads schedules from PostgreSQL. */
+/** Reads the timetable on the wall: who works when, who has a break and who treats what. */
 @Repository
 class JdbcScheduleRepository implements ScheduleRepository {
     private final ClinicDatabase db;
