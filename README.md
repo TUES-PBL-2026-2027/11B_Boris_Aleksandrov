@@ -17,7 +17,8 @@
 1. [Кодът, обяснен просто](docs/code-walkthrough.md): пътят на едно записване, алгоритъмът, речник и упражнения.
 2. [Ръководство за защита](docs/exam-guide.md): защо е избрано всяко решение и въпроси с отговори.
 3. [Как живият сайт работи от лаптопа](docs/hosting.md)
-4. [Базата данни](database/README.md) и [гласовият асистент](docs/voice.md)
+4. [Kubernetes, pipeline и сценарий за защитата по ВОТ](docs/kubernetes.md)
+5. [Базата данни](database/README.md) и [гласовият асистент](docs/voice.md)
 
 ## Стартиране на учебната версия
 
@@ -71,7 +72,14 @@ cd 11B_Boris_Aleksandrov
 ./scripts/callnine.command off
 ```
 
-[Разполагане на Linux VM](docs/deployment.md)
+В локален Kubernetes клъстер (нужни са и `kubectl`, и [kind](https://kind.sigs.k8s.io)) приложението е на http://localhost:8090:
+
+```sh
+./infrastructure/k8s.sh up
+./scripts/demo-data.sh k8s
+```
+
+[Как работи в Kubernetes](docs/kubernetes.md) · [Разполагане на Linux VM](docs/deployment.md)
 
 ## SMS напомняния
 
@@ -113,7 +121,7 @@ E2E_BROWSER=1 ./tests/check.sh
 
 ## CI/CD
 
-GitHub Actions (`.github/workflows/ci.yml`) изпълнява всички проверки, включително браузърния тест, при всеки push и pull request. При неуспех качва снимка на екрана като артефакт `e2e-failure`. След успешни проверки на `main` изгражда и публикува образите `ghcr.io/tues-pbl-2026-2027/11b_boris_aleksandrov-api` и `-web` с етикети `latest` и SHA на къмита.
+GitHub Actions (`.github/workflows/ci.yml`) изпълнява всички проверки, включително браузърния тест, при всеки push и pull request. При неуспех качва снимка на екрана като артефакт `e2e-failure`. След успешни проверки на `main` изгражда и публикува образите `ghcr.io/tues-pbl-2026-2027/11b_boris_aleksandrov-api` и `-web` с етикети `latest` и SHA на къмита, за Intel и ARM. Накрая стъпката `deploy` обновява Kubernetes клъстера през self-hosted runner. [Настройка на runner-а](docs/kubernetes.md#pipeline)
 
 ## 1. Идея и цел
 
@@ -140,7 +148,7 @@ CallNine е система за автоматизиране на телефон
 | ООП | Бизнес логика на слоеве, интерфейси, шаблони и алгоритъм за свободни часове | Java, Spring Boot, JUnit |
 | БД | Релационна база данни, връзки, ограничения, SQL заявки и транзакции | PostgreSQL, SQL, Flyway |
 | Разработка на софтуер | Уеб приложение, REST API интеграция, гласов асистент, тестове | Next.js, React, TypeScript, ElevenLabs, GitHub |
-| ВОТ | Контейнеризация, виртуализация, мрежова конфигурация и разполагане | Docker, Docker Compose, Linux VM, Nginx |
+| ВОТ | Контейнеризация, виртуализация, мрежова конфигурация и разполагане | Docker, Docker Compose, Kubernetes, GitHub Actions, Nginx |
 
 ## 4. Системна архитектура
 
@@ -215,7 +223,7 @@ classDiagram
 
 - **Проблем:** SMS може да се праща през Android телефон или през Twilio, или да е изключен. С `if` за всеки доставчик класът за напомнянията расте при всеки нов.
 - **Шаблон:** един интерфейс и по един клас за всеки начин. Кой се използва, се избира веднъж, при стартиране.
-- **Защо пасва:** доставчикът се сменя с настройка (`SMS_PROVIDER`), без промяна в `ReminderService`. Нов доставчик е един нов клас и един ред в `SmsConfig`.
+- **Защо пасва:** доставчикът се сменя с настройка (`SMS_PROVIDER`), без промяна в `ReminderService`. Нов доставчик е един нов клас и един ред в `SmsConfig`. Общото изпращане е в абстрактния клас `HttpSmsSender`, а доставчикът пише само формата на съобщението.
 - **Къде:** интерфейсът е [`SmsSender`](backend/src/main/java/bg/callnine/logic/SmsSender.java), начините са `SmsGateSender`, `TwilioSender` и `DisabledSmsSender` в [`sms`](backend/src/main/java/bg/callnine/sms), а изборът е в [`SmsConfig`](backend/src/main/java/bg/callnine/sms/SmsConfig.java).
 
 ### Как се намира свободен час
@@ -267,9 +275,11 @@ sequenceDiagram
 
 ## 8. ВОТ — виртуализация и контейнеризация
 
-Docker Compose (`compose.yaml`) управлява четири контейнера: `db` (PostgreSQL), `api` (Java), `web` (Next.js) и `gateway` (Nginx). Те са в обща виртуална мрежа, а всеки има health check. Данните са в постоянния volume `school-data`, а настройките идват от променливи на средата в `.env.school`.
+Docker Compose (`docker-compose.yml`) управлява четири контейнера: `db` (PostgreSQL), `api` (Java), `web` (Next.js) и `gateway` (Nginx). Те са в две виртуални мрежи: `site` за gateway, web и api, и `data` за api и db, затова само Java стига до базата. Всеки има health check. Данните са в постоянния volume `school-data`, а настройките идват от променливи на средата в `.env.school`.
 
 Nginx е единствената входна точка. Слуша само на `127.0.0.1:8080` и пренасочва `/api/` към Java, а всичко останало към уеб приложението. Базата няма публикуван порт. `./tests/check.sh` проверява, че данните остават след пресъздаване на контейнерите. Разполагането на Linux виртуална машина е описано в [docs/deployment.md](docs/deployment.md).
+
+Същите четири части работят и в Kubernetes с манифестите от [`k8s/`](k8s): `Deployment` за Java, Next.js и Nginx, `StatefulSet` с PV и PVC за базата, `ConfigMap` за настройките и `Secret` за паролите. При push в `main` GitHub Actions тества, качва образите и обновява клъстера. [Подробности](docs/kubernetes.md)
 
 ## 9. Дизайн
 
@@ -297,12 +307,14 @@ callnine/
 │   ├── V1__schema.sql    # 12 таблици, ограничения, индекси и RLS
 │   ├── V2__demo_clinic.sql # Примерна клиника, лекари и работно време
 │   ├── V3__bulgarian_names.sql # Български имена на примерните лекари и услуги
+│   ├── V4__third_normal_form.sql # Кодът на часа е само в един ред
 │   ├── afterMigrate.sql  # Ролята callnine_app, с която работи Java
 │   ├── demo.sql      # Демо пациенти и часове (scripts/demo-data.sh)
 │   ├── ERD.md        # Релационна диаграма
 │   └── README.md     # Описание на модела и примери
-├── infrastructure/   # Стартиране и Nginx
-├── compose.yaml      # Контейнери и volume
+├── infrastructure/   # Стартиране с Compose и с Kubernetes
+├── k8s/              # Манифести за Kubernetes и настройки на Nginx
+├── docker-compose.yml # Контейнери, мрежи и volume
 ├── tests/            # API и браузърни тестове (unit тестовете са в backend/)
 ├── brand/            # Оригинално лого и дизайн токени
 ├── scripts/          # Включване и изключване, глас, примерни данни
