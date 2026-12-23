@@ -1,33 +1,22 @@
 package bg.callnine.sms;
 
-import bg.callnine.logic.SmsSender;
-
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 
 /** Sends through Twilio. */
-class TwilioSender implements SmsSender {
+class TwilioSender extends HttpSmsSender {
     private static final String URL = "https://api.twilio.com/2010-04-01/Accounts/%s/Messages.json";
 
-    private final SmsHttp http;
-    private final String account;
     private final String from;
 
     TwilioSender(SmsHttp http, String account, String from) {
-        this.http = http;
-        this.account = account;
+        super(http, URL.formatted(encode(account)), "application/x-www-form-urlencoded");
         this.from = from;
     }
 
     @Override
-    public boolean isEnabled() {
-        return true;
-    }
-
-    @Override
-    public void send(String phone, String text) {
-        String form = "To=" + encode(phone) + "&From=" + encode(from) + "&Body=" + encode(text);
-        http.post(URL.formatted(encode(account)), "application/x-www-form-urlencoded", form);
+    protected String body(String phone, String text) {
+        return "To=" + encode(phone) + "&From=" + encode(from) + "&Body=" + encode(text);
     }
 
     private static String encode(String value) {
