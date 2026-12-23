@@ -20,6 +20,8 @@ import {
 import { Icon } from "./ui";
 
 const PX = 1.4; // pixels per minute: an hour is 84 px, a 15-minute row 21 px
+const ONE_LINE = 36; // a lower box has room for one line only
+const NO_SERVICE_LINE = 56; // a lower box (about 40 minutes) has no room for the service
 export type View = "day" | "week";
 // Where a new booking starts: a day, maybe a time and doctor, maybe a known patient.
 export type Slot = {
@@ -105,76 +107,17 @@ export default function Calendar({
         />
       </div>
       <div className="calMain">
-        <div className="calBar">
-          <button className="secondary" onClick={() => setDay(sofiaDate())}>
-            Днес
-          </button>
-          <div className="arrows">
-            <button
-              className="iconButton"
-              aria-label={view === "week" ? "Предишна седмица" : "Предишен ден"}
-              onClick={() => setDay(addDays(day, view === "week" ? -7 : -1))}
-            >
-              <Icon name="left" />
-            </button>
-            <button
-              className="iconButton"
-              aria-label={view === "week" ? "Следваща седмица" : "Следващ ден"}
-              onClick={() => setDay(addDays(day, view === "week" ? 7 : 1))}
-            >
-              <Icon name="right" />
-            </button>
-          </div>
-          <button
-            className="calTitle"
-            aria-expanded={picker}
-            aria-label={title + ". Избери дата"}
-            onClick={() => setPicker(!picker)}
-          >
-            {title}
-            <Icon name="calendar" size={18} />
-          </button>
-          <div className="segmented" role="group" aria-label="Изглед">
-            <button className="seg" aria-pressed={view === "day"} onClick={() => setView("day")}>
-              Ден
-            </button>
-            <button
-              className="seg"
-              aria-pressed={view === "week"}
-              onClick={() => setView("week")}
-            >
-              Седмица
-            </button>
-          </div>
-        </div>
+        <CalendarBar
+          day={day}
+          view={view}
+          title={title}
+          picker={picker}
+          setDay={setDay}
+          setView={setView}
+          setPicker={setPicker}
+        />
         {catalog.doctors.length > 1 && (
-          <div className="chips" role="group" aria-label="Лекари">
-            <button
-              className="chip"
-              aria-pressed={!filter.length}
-              onClick={() => setFilter([])}
-            >
-              Всички
-            </button>
-            {catalog.doctors.map((d) => (
-              <button
-                key={d.id}
-                className="chip"
-                aria-pressed={filter.includes(d.id)}
-                style={{ "--c": colorOf(catalog, d.id) } as CSSProperties}
-                onClick={() =>
-                  setFilter(
-                    filter.includes(d.id)
-                      ? filter.filter((x) => x !== d.id)
-                      : [...filter, d.id],
-                  )
-                }
-              >
-                <span className="dot" aria-hidden="true" />
-                {d.name}
-              </button>
-            ))}
-          </div>
+          <DoctorFilter catalog={catalog} filter={filter} setFilter={setFilter} />
         )}
 
         {/* A new key per range replays the entrance animation: a soft slide between weeks and days. */}
@@ -207,6 +150,97 @@ export default function Calendar({
           <p className="hint">Добавете лекар от „Управление“.</p>
         )}
       </div>
+    </div>
+  );
+}
+
+type BarProps = {
+  day: string;
+  view: View;
+  title: string;
+  picker: boolean;
+  setDay: (day: string) => void;
+  setView: (view: View) => void;
+  setPicker: (open: boolean) => void;
+};
+
+// The row on top: today, back, forward, the date, and "day or week".
+function CalendarBar({ day, view, title, picker, setDay, setView, setPicker }: BarProps) {
+  const step = view === "week" ? 7 : 1; // how many days one arrow jumps
+  return (
+    <div className="calBar">
+      <button className="secondary" onClick={() => setDay(sofiaDate())}>
+        Днес
+      </button>
+      <div className="arrows">
+        <button
+          className="iconButton"
+          aria-label={view === "week" ? "Предишна седмица" : "Предишен ден"}
+          onClick={() => setDay(addDays(day, -step))}
+        >
+          <Icon name="left" />
+        </button>
+        <button
+          className="iconButton"
+          aria-label={view === "week" ? "Следваща седмица" : "Следващ ден"}
+          onClick={() => setDay(addDays(day, step))}
+        >
+          <Icon name="right" />
+        </button>
+      </div>
+      <button
+        className="calTitle"
+        aria-expanded={picker}
+        aria-label={title + ". Избери дата"}
+        onClick={() => setPicker(!picker)}
+      >
+        {title}
+        <Icon name="calendar" size={18} />
+      </button>
+      <div className="segmented" role="group" aria-label="Изглед">
+        <button className="seg" aria-pressed={view === "day"} onClick={() => setView("day")}>
+          Ден
+        </button>
+        <button
+          className="seg"
+          aria-pressed={view === "week"}
+          onClick={() => setView("week")}
+        >
+          Седмица
+        </button>
+      </div>
+    </div>
+  );
+}
+
+type FilterProps = { catalog: Catalog; filter: number[]; setFilter: (ids: number[]) => void };
+
+// Buttons with the doctors' names. An empty filter means "show everyone".
+function DoctorFilter({ catalog, filter, setFilter }: FilterProps) {
+  function toggle(id: number) {
+    setFilter(filter.includes(id) ? filter.filter((x) => x !== id) : [...filter, id]);
+  }
+  return (
+    <div className="chips" role="group" aria-label="Лекари">
+      <button
+        className="chip"
+        aria-pressed={!filter.length}
+        onClick={() => setFilter([])}
+      >
+        Всички
+      </button>
+      {catalog.doctors.map((d) => (
+        <button
+          key={d.id}
+          className="chip"
+          aria-pressed={filter.includes(d.id)}
+          style={{ "--c": colorOf(catalog, d.id) } as CSSProperties}
+          onClick={() => toggle(d.id)}
+        >
+          <span className="dot" aria-hidden="true" />
+          {d.name}
+        </button>
+      ))}
     </div>
   );
 }
@@ -321,6 +355,7 @@ export function DayGrid({
   );
 }
 
+// One column of the grid. A click on an empty place starts a new visit at that time.
 function DayColumn({
   catalog,
   column,
@@ -345,6 +380,7 @@ function DayColumn({
   const [hover, setHover] = useState<number | null>(null);
   const bands = shading(catalog, column, first, last);
   const lanes = layout(visits);
+  // How far down the mouse is tells the time, rounded down to 15 minutes.
   const at = (y: number) =>
     first + Math.max(0, Math.floor(y / PX / 15) * 15);
   const nowLine = column.day === now.day ? minutes(now.time) : -1;
@@ -383,43 +419,62 @@ function DayColumn({
       {nowLine >= first && nowLine <= last && (
         <div className="now" style={{ top: (nowLine - first) * PX }} aria-hidden="true" />
       )}
-      {visits.map((v) => {
-        const s = minutes(v.start),
-          e = minutes(v.finish),
-          lane = lanes.get(v.reference) ?? { lane: 0, count: 1 };
-        const short = (e - s) * PX < 36;
-        return (
-          <button
-            key={v.reference}
-            className={
-              "event " + v.status + (fresh.has(v.reference) ? " fresh" : "") + (short ? " short" : "") +
-              // Under ~40 minutes there is no room for the service line.
-              ((e - s) * PX < 56 ? " compact" : "") +
-              (lane.count > 1 ? " narrow" : "")
-            }
-            style={
-              {
-                top: (s - first) * PX + 1,
-                height: Math.max((e - s) * PX - 2, 16),
-                left: `calc(${(lane.lane / lane.count) * 100}% + 2px)`,
-                width: `calc(${100 / lane.count}% - 4px)`,
-                "--c": colorOf(catalog, v.doctor),
-              } as CSSProperties
-            }
-            aria-label={`${v.start}–${v.finish}, ${v.patient}, ${v.service}, ${v.doctor}, ${labels[v.status]}${v.by_phone ? ", записан по телефона" : ""}`}
-            onClick={() => onOpen(v)}
-          >
-            <span className="evTime">
-              {v.start}
-              {v.status === "completed" && " ✓"}
-              {v.by_phone && <Icon name="phone" size={11} />}
-            </span>
-            <span className="evName">{v.patient}</span>
-            <span className="evMeta">{v.service}</span>
-          </button>
-        );
-      })}
+      {visits.map((v) => (
+        <VisitBox
+          key={v.reference}
+          visit={v}
+          place={lanes.get(v.reference) ?? { lane: 0, count: 1 }}
+          first={first}
+          color={colorOf(catalog, v.doctor)}
+          fresh={fresh.has(v.reference)}
+          open={onOpen}
+        />
+      ))}
     </div>
+  );
+}
+
+type BoxProps = {
+  visit: Visit;
+  place: { lane: number; count: number }; // visits at the same time share the width
+  first: number;
+  color?: string;
+  fresh: boolean; // just came from a phone call
+  open: (visit: Visit) => void;
+};
+
+// One visit as a coloured box. The later it starts, the lower it is. The longer it takes, the taller it is.
+function VisitBox({ visit: v, place: { lane, count }, first, color, fresh, open }: BoxProps) {
+  const top = (minutes(v.start) - first) * PX;
+  const height = (minutes(v.finish) - minutes(v.start)) * PX;
+  const short = height < ONE_LINE;
+  return (
+    <button
+      className={
+        "event " + v.status + (fresh ? " fresh" : "") + (short ? " short" : "") +
+        (height < NO_SERVICE_LINE ? " compact" : "") +
+        (count > 1 ? " narrow" : "")
+      }
+      style={
+        {
+          top: top + 1,
+          height: Math.max(height - 2, 16),
+          left: `calc(${(lane / count) * 100}% + 2px)`,
+          width: `calc(${100 / count}% - 4px)`,
+          "--c": color,
+        } as CSSProperties
+      }
+      aria-label={`${v.start}–${v.finish}, ${v.patient}, ${v.service}, ${v.doctor}, ${labels[v.status]}${v.by_phone ? ", записан по телефона" : ""}`}
+      onClick={() => open(v)}
+    >
+      <span className="evTime">
+        {v.start}
+        {v.status === "completed" && " ✓"}
+        {v.by_phone && <Icon name="phone" size={11} />}
+      </span>
+      <span className="evName">{v.patient}</span>
+      <span className="evMeta">{v.service}</span>
+    </button>
   );
 }
 
@@ -450,6 +505,7 @@ function shading(catalog: Catalog, c: Column, first: number, last: number) {
 }
 
 // Overlapping visits sit side by side: each gets a lane within its overlap group.
+// Like cars on a road: a car takes the first free lane, and a new lane opens only when all are full.
 function layout(visits: Visit[]) {
   const out = new Map<string, { lane: number; count: number }>();
   let group: string[] = [],
@@ -475,6 +531,7 @@ function layout(visits: Visit[]) {
   return out;
 }
 
+// The small month on the side, for jumping to a day.
 function MiniMonth({ day, pick }: { day: string; pick: (day: string) => void }) {
   const [month, setMonth] = useState(day.slice(0, 7));
   const [shownFor, setShownFor] = useState(day);

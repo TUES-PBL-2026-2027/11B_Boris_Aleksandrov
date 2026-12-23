@@ -109,6 +109,7 @@ export function Dialog({
   );
 }
 
+// "Nothing here yet", with a picture and a hint.
 export function Empty({
   icon,
   title,
@@ -129,6 +130,7 @@ export function Empty({
   );
 }
 
+// Grey lines that hold the place until the data arrives.
 export function Skeleton({ rows = 3 }: { rows?: number }) {
   return (
     <div className="skeleton" aria-busy="true" aria-label="Зареждане">
@@ -168,6 +170,7 @@ export function CountUp({ value }: { value: number }) {
   );
 }
 
+// A circle with the first letters of a name.
 export function Avatar({ name, size = 40 }: { name: string; size?: number }) {
   // Same name, same hue: patients are easier to tell apart at a glance.
   let hash = 0;

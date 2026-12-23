@@ -172,6 +172,7 @@ export function outcome(c: Call) {
       : { label: "Информация", tone: "info" };
 }
 
+// One phone call: who, when, how long and what came of it.
 export function CallRow({
   call: c,
   now,
@@ -215,6 +216,7 @@ export function CallRow({
   );
 }
 
+// The latest calls, newest first.
 export function CallFeed({
   calls,
   now,

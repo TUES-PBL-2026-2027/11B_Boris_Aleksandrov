@@ -10,6 +10,7 @@ type Kind = "error" | "live";
 type Toast = { id: number; text: string; kind?: Kind; visit?: Visit };
 export type Say = (text: string, kind?: Kind, visit?: Visit) => void;
 
+// Remembers which message is on screen and takes it away after a while.
 export function useToast() {
   const [toast, setToast] = useState<Toast | null>(null);
   const say: Say = (text, kind, visit) => setToast({ id: Date.now(), text, kind, visit });
@@ -29,6 +30,7 @@ export function useToast() {
 
 type Props = { toast: Toast | null; dismiss: () => void; open: (visit: Visit) => void };
 
+// The small message that pops up like toast from a toaster.
 export default function Toasts({ toast, dismiss, open }: Props) {
   const visit = toast?.visit;
   return (

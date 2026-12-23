@@ -15,6 +15,7 @@ type Props = {
 const validName = (name: string) => name.trim().length >= 2;
 export const validPerson = (person: Person) => validName(person.name) && validPhone(person.phone);
 
+// Step 4: name and phone, and what is wrong with them.
 export default function DetailsStep({ person, setPerson, touched, busy, problem, submit, chooseOther }: Props) {
   const nameError = touched && !validName(person.name);
   const phoneError = touched && !validPhone(person.phone);

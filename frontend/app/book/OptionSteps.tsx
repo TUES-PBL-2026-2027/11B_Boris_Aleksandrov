@@ -1,5 +1,6 @@
 import { type Catalog } from "./api";
 
+// Step 1: a button for each service.
 export function ServiceStep({ services, choose }: { services: Catalog["services"]; choose: (id: number) => void }) {
   return (
     <div className="options">
@@ -12,6 +13,7 @@ export function ServiceStep({ services, choose }: { services: Catalog["services"
   );
 }
 
+// Step 2: a button for each doctor, and one for "whoever is free first".
 export function DoctorStep({ doctors, choose }: { doctors: Catalog["doctors"]; choose: (id: number | "any") => void }) {
   return (
     <div className="options">

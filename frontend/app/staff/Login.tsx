@@ -8,6 +8,7 @@ function basicToken(email: string, password: string) {
   return btoa(Array.from(bytes, (byte) => String.fromCharCode(byte)).join(""));
 }
 
+// The sign-in form. It tries one question to the server: if the server answers, the password is right.
 export default function Login({ login }: { login: (token: string) => void }) {
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);

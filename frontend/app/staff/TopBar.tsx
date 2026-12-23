@@ -11,6 +11,7 @@ type Props = {
   logout: () => void;
 };
 
+// The strip on top: the clinic, search, "new visit" and sign out.
 export default function TopBar({ clinic, offline, ready, search, help, newVisit, logout }: Props) {
   return (
     <header className="top">

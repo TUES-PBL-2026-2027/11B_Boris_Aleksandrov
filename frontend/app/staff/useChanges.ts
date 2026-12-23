@@ -20,6 +20,7 @@ type Options = {
 
 // Sends changes to the server, one at a time, and says what happened.
 export function useChanges({ token, writing, logout, refresh, addOwn, say }: Options) {
+  // After every change: read everything again and tell the user.
   function saved(result: unknown, text: string) {
     const reference = (result as Receipt | undefined)?.reference;
     if (reference) addOwn(reference);
@@ -28,6 +29,7 @@ export function useChanges({ token, writing, logout, refresh, addOwn, say }: Opt
   }
 
   const mutate: Mutate = async (path, data, method = "POST") => {
+    // One at a time, like a door for one person. A second click waits outside.
     if (writing.current) return false;
     writing.current = true;
     try {

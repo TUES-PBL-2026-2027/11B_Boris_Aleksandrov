@@ -220,6 +220,7 @@ export function PatientPanel({
   );
 }
 
+// Visits as a list of buttons. A click opens the visit.
 function VisitList({ visits, open }: { visits: Visit[]; open: (v: Visit) => void }) {
   return (
     <ul className="rows visitList">

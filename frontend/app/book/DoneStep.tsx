@@ -1,6 +1,7 @@
 import { type Catalog, type Receipt } from "./api";
 import { calendarFile, longDate, time } from "./dates";
 
+// The last step: "your visit is saved", with the code.
 export default function DoneStep({ receipt, again }: { receipt: Receipt; again: () => void }) {
   return (
     <div className="done">

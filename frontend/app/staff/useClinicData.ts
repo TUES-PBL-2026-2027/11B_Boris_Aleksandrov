@@ -23,6 +23,7 @@ type Options = {
   onCallBookings: (visits: Visit[]) => void;
 };
 
+// Asks five questions at the same time and waits for all the answers.
 async function load(token: string, range: string): Promise<Data> {
   const today = sofia().day;
   const [catalog, activity, visits, upcoming, free] = await Promise.all([
@@ -77,6 +78,7 @@ export function useClinicData({ token, day, view, paused, writing, logout, onCal
     else setOffline(true);
   });
   useEffect(() => {
+    // If the user moves on before the answer comes, live is false and the old answer is thrown away.
     let live = true;
     load(token, range).then(
       (next) => live && show(next),
@@ -89,6 +91,7 @@ export function useClinicData({ token, day, view, paused, writing, logout, onCal
 
   useEffect(() => {
     if (paused) return;
+    // Like an alarm clock that rings every 5 seconds. It is silent while the tab is hidden.
     const timer = setInterval(() => {
       if (!document.hidden && !writing.current) refresh();
     }, REFRESH_MS);

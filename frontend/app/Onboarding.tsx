@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Catalog, Mutate } from "./data";
-import { Records } from "./Settings";
+import Records from "./Records";
 import { Icon } from "./staff/ui";
 
 const steps = ["Клиника", "Лекари", "Услуги", "Готово"];

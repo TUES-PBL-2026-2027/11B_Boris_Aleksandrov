@@ -9,7 +9,7 @@ import {
   Visit,
 } from "../data";
 import { Avatar, Dialog, Icon } from "./ui";
-import { Times } from "../Booking";
+import { Times } from "../BookingSteps";
 
 type Saved = (result: unknown, message: string) => void;
 
@@ -173,6 +173,7 @@ export default function VisitPanel({
   );
 }
 
+// Picks a new day and time for this visit.
 function Move({
   visit: v,
   catalog,

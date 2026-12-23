@@ -25,6 +25,7 @@ export const viewport: Viewport = {
   themeColor: "#fbfbfd",
 };
 
+// The frame around every page: language, font and colours.
 export default function RootLayout({
   children,
 }: Readonly<{ children: ReactNode }>) {

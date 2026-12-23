@@ -18,6 +18,7 @@ const noProblem = { text: "", alternatives: [] as string[] };
 
 // Online booking: one question at a time. The step is not stored; it follows from the answers.
 export default function BookPage({ initial }: { initial: Choice }) {
+  // useState is the memory of the page. When something in it changes, the page is drawn again.
   const [catalog, setCatalog] = useState<Catalog | null>(null);
   const [failed, setFailed] = useState(false);
   const [choice, setChoice] = useState(initial);

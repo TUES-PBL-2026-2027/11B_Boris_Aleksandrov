@@ -169,6 +169,7 @@ export default function Today({
   );
 }
 
+// One big number with a label.
 function Kpi({
   icon,
   label,

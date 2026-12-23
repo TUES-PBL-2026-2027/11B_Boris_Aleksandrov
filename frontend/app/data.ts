@@ -1,3 +1,5 @@
+// What the server sends, described piece by piece, and small helpers every screen uses.
+
 export type Doctor = { id: number; name: string };
 export type Service = Doctor & { minutes: number };
 export type Patient = Doctor & { phone: string };
@@ -74,6 +76,7 @@ export type Free = {
 };
 // What the book and move endpoints answer.
 export type Receipt = { reference: string; start: string; status: string };
+// "Change this on the server." Answers true when it worked.
 export type Mutate = (
   path: string,
   data?: object,
@@ -147,6 +150,7 @@ export class ApiError extends Error {
     this.alternatives = alternatives;
   }
 }
+// Every answer of a server has a number. Here each bad number gets words a person understands.
 const messages: Record<number, string> = {
   400: "Проверете въведените данни.",
   401: "Грешен имейл или парола.",
@@ -155,6 +159,7 @@ const messages: Record<number, string> = {
 };
 const READ_TIMEOUT_MS = 10_000;
 const serverOff = "Сървърът на клиниката е изключен. Опитайте по-късно.";
+// The postman: takes a question to the server and brings back the answer. Without data it only reads.
 export function api<T>(key: string, path: string): Promise<T>;
 export function api(
   key: string,

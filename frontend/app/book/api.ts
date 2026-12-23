@@ -8,12 +8,14 @@ export type Catalog = {
 
 export type Receipt = { reference: string; status: "confirmed" | "pending"; start: string; doctor: string; service: string };
 
+// "Someone was faster." Carries other free times to offer.
 export class Taken extends Error {
   constructor(public alternatives: string[]) {
     super("taken");
   }
 }
 
+// The postman: asks the server and turns a bad answer into an error.
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
   const response = await fetch("/api/public/" + path, init);
   const body = await response.json().catch(() => null);

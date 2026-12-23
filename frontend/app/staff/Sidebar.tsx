@@ -10,6 +10,7 @@ type Props = {
   go: (tab: Tab) => void;
 };
 
+// The menu on the left: one button for each tab.
 export default function Sidebar({ tab, offline, folded, setFolded, go }: Props) {
   return (
     <aside className="side">
