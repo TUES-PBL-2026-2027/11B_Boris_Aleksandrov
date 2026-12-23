@@ -153,6 +153,7 @@ const messages: Record<number, string> = {
   404: "Записът не е намерен. Може би вече е променен.",
   409: "Не може: записът е свързан с други данни.",
 };
+const serverOff = "Сървърът на клиниката е изключен. Опитайте по-късно.";
 export function api<T>(key: string, path: string): Promise<T>;
 export function api(
   key: string,
@@ -177,15 +178,18 @@ export async function api(
         "X-Staff-Action": "1",
       },
       body: data === undefined ? undefined : JSON.stringify(data),
+      // Reads only: a change that is cut off may still have been saved.
+      signal: method === "GET" ? AbortSignal.timeout(10_000) : undefined,
     });
-  } catch {
+  } catch (e) {
+    if (e instanceof DOMException && e.name === "TimeoutError") throw new ApiError(serverOff, 0);
     throw new ApiError("Няма връзка със сървъра. Опитайте отново.", 0);
   }
   const body = await response.text();
   // An HTML 404 or a 502+ comes from a proxy in front of the API: the API itself is off.
   const html = response.headers.get("Content-Type")?.includes("text/html");
   if (response.status >= 502 || (response.status === 404 && html))
-    throw new ApiError("Сървърът на клиниката е изключен. Опитайте по-късно.", 0);
+    throw new ApiError(serverOff, 0);
   if (!response.ok) {
     let alternatives: string[] = [];
     try {

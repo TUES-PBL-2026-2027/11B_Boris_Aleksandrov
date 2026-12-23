@@ -22,10 +22,12 @@ async function call<T>(path: string, init?: RequestInit): Promise<T> {
   return body as T;
 }
 
-export const getCatalog = () => call<Catalog>("catalog");
+// Reads give up when the clinic's laptop is off. Bookings do not: one that is cut off may still have been saved.
+const read = () => ({ signal: AbortSignal.timeout(10_000) });
+export const getCatalog = () => call<Catalog>("catalog", read());
 
 export const getSlots = (service: number, doctor: number | null, day: string) =>
-  call<string[]>(`slots?service=${service}&day=${day}` + (doctor ? `&practitioner=${doctor}` : ""));
+  call<string[]>(`slots?service=${service}&day=${day}` + (doctor ? `&practitioner=${doctor}` : ""), read());
 
 export const book = (data: { service: number; practitioner: number | null; start: string; name: string; phone: string }) =>
   call<Receipt>("book", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(data) });
