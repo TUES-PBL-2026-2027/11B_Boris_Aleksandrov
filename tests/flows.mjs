@@ -1,4 +1,5 @@
-// Runs against a fresh database through the same gateway as staff and ElevenLabs.
+// Plays a patient, an employee and the phone assistant, and checks every answer of the server.
+// Like a toy clinic: the database is new and empty, so nothing real is touched.
 import assert from "node:assert/strict";
 import { createHmac } from "node:crypto";
 
@@ -9,6 +10,7 @@ const staff = {
   "X-Staff-Action": "1",
 };
 const voice = { Authorization: "Bearer fixture-voice" };
+// Sends one request and gives back the number and the text of the answer.
 async function request(path, data, auth, method) {
   const response = await fetch(base + "/api/" + path, {
     method: method ?? (data === undefined ? "GET" : "POST"),
@@ -18,6 +20,7 @@ async function request(path, data, auth, method) {
   const text = await response.text();
   return { status: response.status, body: text ? JSON.parse(text) : null };
 }
+// The same, but the test fails if the answer is not good.
 async function ok(path, data, auth = staff, method) {
   const result = await request(path, data, auth, method);
   assert.ok(

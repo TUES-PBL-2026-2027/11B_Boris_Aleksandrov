@@ -1,4 +1,4 @@
-// Drives the staff app in a real browser: setup wizard, mission control, booking, week view,
+// A robot that clicks through the staff app like a person, on a computer and on a phone: setup wizard, mission control, booking, week view,
 // confirm, patient search, command palette and cancel.
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
