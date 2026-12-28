@@ -10,6 +10,8 @@ try {
   for (const viewport of [{ width: 1280, height: 800 }, { width: 390, height: 844 }]) {
     const page = await browser.newPage({ viewport });
     page.on("pageerror", (e) => errors.push(e.message));
+    // The browser complains here when our own safety rules block something we need.
+    page.on("console", (m) => m.text().includes("Content Security Policy") && errors.push(m.text()));
     page.on("dialog", (d) => d.accept());
     const noScroll = async () =>
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));

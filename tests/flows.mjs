@@ -34,6 +34,8 @@ assert.match(await landing.text(), /Гласов асистент за дент�
 const page = await fetch(base + "/staff");
 // The form itself is drawn in the browser after the saved sign-in is checked (see browser.mjs).
 assert.equal(page.status, 200);
+// Every page brings its safety rules, so no other site can show it inside a frame.
+assert.match(page.headers.get("content-security-policy"), /frame-ancestors 'none'/);
 assert.equal((await request("staff/activity", undefined, voice)).status, 401);
 assert.equal((await request("voice/catalog")).status, 401);
 assert.equal(
