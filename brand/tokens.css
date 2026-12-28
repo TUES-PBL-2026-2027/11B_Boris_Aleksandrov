@@ -9,7 +9,7 @@
   --cn-muted: #5A3F48;            /* secondary text on paper */
   --cn-line: #EADDE1;             /* borders and dividers */
 
-  --cn-font: "Plus Jakarta Sans", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --cn-font: "Plus Jakarta Sans", Manrope, Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
   --cn-radius: 12px;
   --cn-radius-icon: 22.7%;        /* app-icon corner radius as a share of its width */
 }

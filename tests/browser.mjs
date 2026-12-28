@@ -18,6 +18,18 @@ try {
 
     assert.equal((await page.goto(base)).status(), 200);
     await noScroll();
+    // Our own fonts must have every Bulgarian letter, and the red button must have white text.
+    assert.ok(await page.evaluate(() => document.fonts.ready.then(() => [...document.fonts].some((f) => /manrope/i.test(f.family) && f.status === "loaded"))));
+    assert.equal(await page.locator("a.lp-btn-primary").first().evaluate((a) => getComputedStyle(a).color), "rgb(255, 255, 255)");
+
+    // The first two answers are "address not found", like just after the laptop is switched on. The page tries again.
+    let failures = 0;
+    await page.route("**/api/public/catalog", (route) =>
+      failures++ < 2 ? route.fulfill({ status: 502, headers: { "x-vercel-error": "DNS_HOSTNAME_NOT_FOUND" } }) : route.continue());
+    await page.goto(base + "/book");
+    await page.getByText("Преглед").first().waitFor();
+    assert.equal(failures, 3);
+
     await page.goto(base + "/staff");
     if (process.env.STAFF_USER)
       await page.getByLabel("Имейл").fill(process.env.STAFF_USER);

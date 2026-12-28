@@ -24,7 +24,7 @@ Rules: keep clear space of half the mark's width on every side; smallest size 16
 See `tokens.css` / `tokens.json`. Raspberry gets attention, ink carries text, wine is secondary. White text on raspberry is fine for buttons and large text. Do not use green (a competitor's colour) or pure black.
 
 ## Type
-Plus Jakarta Sans (Google Fonts, covers Latin and Cyrillic). 500 for body, 700 for headings.
+Plus Jakarta Sans (Latin and digits) with Manrope for the Bulgarian letters, which Jakarta does not have. 500 for body, 700 for headings.
 
 ## Status
 First version, made 16 Nov 2026. The trademark search for "CallNine" (spelled out) in TMview is still to be done before printing anything.
