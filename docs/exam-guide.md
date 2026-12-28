@@ -256,7 +256,7 @@ flowchart LR
 ```sh
 ./infrastructure/start.sh                                # първо пускане или след промяна в кода
 ./scripts/callnine.command on                            # всеки следващ път, заедно с живия сайт
-./scripts/demo-data.sh                                   # примерни данни
+./scripts/demo-data.sh                                   # примерни данни: 4 лекари, 8 услуги, 150 пациенти, над 1000 часа
 E2E_BROWSER=1 ./tests/check.sh                           # всички тестове
 ./scripts/voice.sh on   ~/Documents/GitHub/callnine/.env  # гласът
 ./scripts/voice.sh test ~/Documents/GitHub/callnine/.env  # симулирано обаждане
