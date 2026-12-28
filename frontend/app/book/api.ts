@@ -1,4 +1,6 @@
-// Small fetch helper for the public booking API (no login needed).
+import { send } from "../send";
+
+// Small helper for the public booking API (no login needed).
 export type Catalog = {
   clinic: { name: string; approval_required: boolean };
   doctors: { id: number; name: string }[];
@@ -17,7 +19,7 @@ export class Taken extends Error {
 
 // The postman: asks the server and turns a bad answer into an error.
 async function call<T>(path: string, init?: RequestInit): Promise<T> {
-  const response = await fetch("/api/public/" + path, init);
+  const response = await send("/api/public/" + path, init);
   const body = await response.json().catch(() => null);
   if (response.status === 409 && body?.alternatives) throw new Taken(body.alternatives);
   if (!response.ok) throw new Error(String(response.status));

@@ -26,7 +26,8 @@ html:has(.lp) { scroll-behavior: smooth; scroll-padding-top: 80px; }
 .lp p { text-wrap: pretty; }
 .lp :where(button, input) { font: inherit; color: inherit; }
 .lp button { cursor: pointer; }
-.lp a { color: inherit; text-underline-offset: .2em; }
+/* :where makes this rule weak, so a button that is a link keeps its own colour. */
+.lp :where(a) { color: inherit; text-underline-offset: .2em; }
 .lp svg { display: block; }
 .lp :focus-visible { outline: 2px solid var(--ds-accent); outline-offset: 3px; border-radius: 6px; }
 .lp ::selection { background: var(--ds-accent-soft); color: var(--ds-ink); }

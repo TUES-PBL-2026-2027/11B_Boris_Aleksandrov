@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, type FormEvent } from "react";
+import { send } from "./send";
 
 // "I want a demo": three fields. The answer lands in the to-do list of the staff.
 export default function DemoForm() {
@@ -11,7 +12,7 @@ export default function DemoForm() {
     const data = new FormData(event.currentTarget);
     setStatus("sending");
     try {
-      const response = await fetch("/api/demo", {
+      const response = await send("/api/demo", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(Object.fromEntries(data)),

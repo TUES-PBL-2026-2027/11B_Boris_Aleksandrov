@@ -1,4 +1,5 @@
 // What the server sends, described piece by piece, and small helpers every screen uses.
+import { send } from "./send";
 
 export type Doctor = { id: number; name: string };
 export type Service = Doctor & { minutes: number };
@@ -175,7 +176,7 @@ export async function api(
 ): Promise<unknown> {
   let response: Response;
   try {
-    response = await fetch("/api/staff/" + path, {
+    response = await send("/api/staff/" + path, {
       method,
       cache: "no-store",
       headers: {
