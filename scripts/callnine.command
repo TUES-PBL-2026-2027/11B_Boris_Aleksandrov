@@ -51,6 +51,7 @@ on)
     for _ in $(seq 30); do
         if answers "$site/api/public/catalog"; then
             echo "Public site: ON, $site"
+            echo "The first 5-10 minutes some requests may still fail: the internet's phone book (DNS) is catching up."
             open "$site/staff"
             exit 0
         fi
